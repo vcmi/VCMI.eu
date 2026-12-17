@@ -1,5 +1,6 @@
 {
-    "name": "VCMI",
+    "name": "VCMI - Open Heroes 3",
+    "short_name": "VCMI",
     "icons": [
         {
             "src": "/img/icons/android-chrome-192x192.png",

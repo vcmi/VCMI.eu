@@ -1,4 +1,4 @@
-site_name: VCMI
+site_name: VCMI - Open Heroes 3
 site_url: https://vcmi.eu
 plugins:
   - include_dir_to_nav
@@ -32,7 +32,7 @@ theme:
     - content.code.select
     - content.action.edit
   logo: assets/logo.svg
-  favicon: assets/favicon.png
+  favicon: img/icons/favicon-32x32.png
   palette:
     scheme: slate
     primary: red
