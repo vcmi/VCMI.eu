@@ -9,6 +9,7 @@
     const sort = page.querySelector("#mods-sort");
     const buttons = [...page.querySelectorAll(".mods-types button")];
     const more = page.querySelector(".mods-more");
+    const language = page.querySelector("#mods-language");
     const texts = new Map(cards.map(x => [x, x.textContent.toLowerCase()]));
 
     // selection is part of the address, so that it can be shared and is kept when a visitor returns to the page
@@ -21,6 +22,9 @@
     sort.value = parameters.get("sort") || "stars";
     if (!sort.value)
         sort.value = "stars";
+    language.value = parameters.get("language") || "";
+    if (!language.value)
+        language.value = "";
 
     function compare(a, b) {
         const order = sort.value === "name" ? 0 : b.dataset[sort.value] - a.dataset[sort.value];
@@ -31,7 +35,8 @@
         const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
         let count = 0;
         for (const card of list.children) {
-            const isMatching = (!type || card.dataset.type === type) && words.every(x => texts.get(card).includes(x));
+            const isMatching = (!type || card.dataset.type === type) && (!language.value || card.dataset.languages.split(" ").includes(language.value))
+                && words.every(x => texts.get(card).includes(x));
             count += isMatching;
             card.hidden = !isMatching || (!showAll && count > INITIAL_COUNT);
         }
@@ -43,12 +48,19 @@
     }
 
     function storeSelection() {
-        const entries = Object.entries({ type, search: search.value.trim(), sort: sort.value === "stars" ? "" : sort.value }).filter(x => x[1]);
+        const entries = Object.entries({
+            type, search: search.value.trim(), sort: sort.value === "stars" ? "" : sort.value,
+            language: language.value
+        }).filter(x => x[1]);
         const query = new URLSearchParams(entries).toString();
         history.replaceState(history.state, "", location.pathname + (query && "?" + query));
     }
 
     search.addEventListener("input", () => {
+        update();
+        storeSelection();
+    });
+    language.addEventListener("change", () => {
         update();
         storeSelection();
     });

@@ -12,7 +12,8 @@
 
     // filters: field name and label. Values of the filters are taken from the data
     const TYPES = {
-        towns: { layout: "cards", filters: [["a", "Alignment"]], sorts: { name: "Name", mod: "Mod" } },
+        updates: { layout: "updates", filters: [["t", "Type"]], sorts: { date: "Date", name: "Name" } },
+        towns: { layout: "cards", views: { cards: "Cards", lineups: "Lineups" }, filters: [["a", "Alignment"]], sorts: { name: "Name", mod: "Mod" } },
         creatures: { layout: "table", filters: [["l", "Level"], ["t", "Town"]], sorts: { level: "Level", name: "Name", mod: "Mod", ...Object.fromEntries(creatureStats.map(x => [x, x])) } },
         heroes: { layout: "cards", filters: [["c", "Class"], ["g", "Gender"]], sorts: { name: "Name", mod: "Mod" } },
         artifacts: { layout: "entries", filters: [["c", "Class"], ["s", "Slot"]], sorts: { name: "Name", mod: "Mod" } },
@@ -33,7 +34,7 @@
     }
 
     function storeSelection() {
-        const values = state ? { tab: state.type, search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
+        const values = state ? { tab: state.type, view: state.view === state.defaultView ? "" : state.view, search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
         const query = new URLSearchParams(Object.entries(values).filter(x => x[1] !== "" && x[1] !== undefined)).toString();
         // filters of the list of mods are not kept if another tab is selected
         if (state || !location.search.includes("tab="))
@@ -62,13 +63,15 @@
         let result;
         if (sort === "name")
             result = a.n.localeCompare(b.n);
+        else if (sort === "date")
+            result = b.d.localeCompare(a.d);
         else if (sort === "mod")
             result = data.mods[a.m].localeCompare(data.mods[b.m]);
         else if (sort === "level")
             result = (a.l || 99) - (b.l || 99); // objects without level, e.g. war machines, are listed last
         else
             result = statValue(a, sort) - statValue(b, sort);
-        if (state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level"))
+        if (state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level" && sort !== "date"))
             result = -result;
         return result || a.n.localeCompare(b.n);
     }
@@ -79,7 +82,9 @@
             for (const [field, value] of Object.entries(state.filters))
                 if (value !== "" && !getValues(item, field).map(String).includes(value))
                     return false;
-            const text = [item.n, item.t, item.c, item.p, item.d, item.a, state.data.mods[item.m], ...(item.k || []), ...(item.s && !Array.isArray(item.s[0]) && typeof item.s[0] === "string" ? item.s : [])].join(" ").toLowerCase();
+            const creatures = state.type === "towns" ? item.c.flatMap(([, units]) => units.map(x => x[0])) : [];
+            const text = [item.n, item.t, item.p, item.d, item.a, item.v, state.data.mods?.[item.m], ...(Array.isArray(item.c) ? [] : [item.c]), ...(state.type === "updates" ? item.c : []),
+                ...creatures, ...(item.k || []), ...(item.s && typeof item.s[0] === "string" ? item.s : [])].join(" ").toLowerCase();
             return words.every(x => text.includes(x));
         }).sort(compare);
     }
@@ -114,6 +119,51 @@
             link.append(createImage(item.i, "browser-card__image"), create("strong", "", item.n), create("span", "browser__details", item.a ? item.a + " alignment" : ""), create("span", "browser__text", item.d));
             card.append(link, createModLink(item));
             return card;
+        },
+        lineups(item) {
+            const row = create("article", "browser-lineup");
+            const town = create("div", "browser-lineup__town");
+            const link = create("a", "browser-lineup__name");
+            link.href = "../" + item.u;
+            link.append(createImage(item.i, "browser-lineup__image"), create("strong", "", item.n));
+            town.append(link, create("span", "browser__details", item.a ? item.a + " alignment" : ""), createModLink(item));
+            const levels = create("div", "browser-lineup__levels");
+            for (const [level, units] of item.c) {
+                const column = create("div", "browser-lineup__level");
+                column.append(create("span", "browser__details", "Level " + level));
+                for (const [name, icon, url] of units) {
+                    const unit = create("a", "browser-lineup__unit");
+                    unit.href = "../" + url;
+                    unit.append(createImage(icon, "browser-lineup__icon"), create("span", "", name));
+                    column.append(unit);
+                }
+                levels.append(column);
+            }
+            if (!item.c.length)
+                levels.append(create("p", "browser__details", "This mod does not add creatures to the town."));
+            row.append(town, levels);
+            return row;
+        },
+        updates(item) {
+            const entry = create("article", "browser-update");
+            const image = create("a", "browser-update__image");
+            image.href = "../" + item.u;
+            image.tabIndex = -1;
+            image.append(createImage(item.i, ""));
+            const text = create("div");
+            const name = create("a", "browser-entry__name", item.n);
+            name.href = "../" + item.u;
+            const date = new Date(item.d + "T00:00:00Z").toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" });
+            const changes = create("ul");
+            changes.append(...item.c.map(x => create("li", "", x)));
+            text.append(create("span", "browser__details", `${date} · ${item.t}`), name, create("span", "browser__version", "Version " + item.v), changes);
+            if (item.x) {
+                const more = create("a", "browser__mod", `${item.x} more ${item.x === 1 ? "change" : "changes"}`);
+                more.href = "../" + item.u + "#changelog";
+                text.append(more);
+            }
+            entry.append(image, text);
+            return entry;
         },
         heroes(item) {
             const card = create("article", "browser-card browser-card--hero");
@@ -180,18 +230,21 @@
     function render() {
         const matches = getMatches();
         const config = TYPES[state.type];
+        const layout = state.view || config.layout;
         const results = state.elements.results;
         results.replaceChildren();
 
-        if (config.layout === "table") {
+        if (layout === "table") {
             const table = createTable();
             table.tBodies[0].append(...matches.slice(0, state.limit).map(RENDER.row));
             const wrapper = create("div", "browser-table__scroll md-typeset__scrollwrap");
             wrapper.append(table);
             results.append(wrapper);
         } else {
-            const list = create("div", "browser-" + config.layout);
-            list.append(...matches.slice(0, state.limit).map(config.layout === "entries" ? RENDER.entry : RENDER[state.type]));
+            const list = create("div", "browser-" + layout);
+            list.append(...matches.slice(0, state.limit).map(layout === "entries" ? RENDER.entry : RENDER[state.view === "lineups" ? "lineups" : state.type]));
+            if (state.type === "updates")
+                results.append(create("p", "browser-note", "Mods that were updated since the repository records the date of updates."));
             results.append(list);
         }
 
@@ -246,6 +299,25 @@
         });
         bar.append(sort);
 
+        if (config.views) {
+            const views = create("div", "mods-types browser-views");
+            views.role = "group";
+            views.ariaLabel = "View";
+            for (const [view, label] of Object.entries(config.views)) {
+                const button = create("button", "", label);
+                button.type = "button";
+                button.ariaPressed = String(view === state.view);
+                button.addEventListener("click", () => {
+                    state.view = view;
+                    for (const x of views.children)
+                        x.ariaPressed = String(x === button);
+                    render();
+                });
+                views.append(button);
+            }
+            bar.append(views);
+        }
+
         const count = create("p", "browser-count");
         count.role = "status";
         const results = create("div");
@@ -278,6 +350,8 @@
             state = {
                 type, data,
                 defaultSort: sorts[0],
+                defaultView: TYPES[type].views ? Object.keys(TYPES[type].views)[0] : null,
+                view: TYPES[type].views ? (fromAddress && TYPES[type].views[parameters.get("view")] ? parameters.get("view") : Object.keys(TYPES[type].views)[0]) : null,
                 sort: fromAddress && sorts.includes(parameters.get("sort")) ? parameters.get("sort") : sorts[0],
                 descending: fromAddress && parameters.get("order") ? parameters.get("order") === "desc" : null,
                 search: fromAddress ? parameters.get("search") || "" : "",

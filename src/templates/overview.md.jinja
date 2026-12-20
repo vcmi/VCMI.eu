@@ -1,5 +1,5 @@
 {% filter compact %}
-{% set tabs = {"mods": ("Mods", cards | length), "towns": ("Towns", counts.towns), "creatures": ("Creatures", counts.creatures), "heroes": ("Heroes", counts.heroes), "artifacts": ("Artifacts", counts.artifacts), "spells": ("Spells", counts.spells)} %}
+{% set tabs = {"mods": ("Mods", cards | length), "updates": ("Updates", counts.updates), "towns": ("Towns", counts.towns), "creatures": ("Creatures", counts.creatures), "heroes": ("Heroes", counts.heroes), "artifacts": ("Artifacts", counts.artifacts), "spells": ("Spells", counts.spells)} %}
 <nav class="mods-tabs" role="tablist" aria-label="Content of mods">
   {% for id, (name, count) in tabs.items() if count %}
   <button type="button" role="tab" data-tab="{{ id }}" aria-selected="{{ "true" if loop.first else "false" }}">{{ name }} <span>{{ count }}</span></button>
@@ -9,6 +9,7 @@
 <div class="mods-filter">
   <label class="mods-search">{{ icon("material/magnify") }}<input type="search" id="mods-search" placeholder="Search in mods" aria-label="Search in mods" autocomplete="off"></label>
   <label class="mods-sort">Sort by <select id="mods-sort"><option value="stars">popularity</option><option value="name">name</option><option value="size">size</option></select></label>
+  <label class="mods-sort">Language <select id="mods-language"><option value="">all</option>{% for id, name in languages.items() %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
   <div class="mods-types" role="group" aria-label="Type of mod">
     <button type="button" data-type="" aria-pressed="true">All <span>{{ cards | length }}</span></button>
     {% for type, count in types.items() %}
@@ -19,7 +20,7 @@
 <p class="mods-empty" hidden>No mod matches your search.</p>
 <ul class="mods-list">
   {% for card in cards %}
-  <li class="mods-card" data-type="{{ card.type }}" data-name="{{ card.name }}" data-stars="{{ card.stars }}" data-size="{{ card.size }}">
+  <li class="mods-card" data-type="{{ card.type }}" data-name="{{ card.name }}" data-stars="{{ card.stars }}" data-size="{{ card.size }}" data-languages="{{ card.language_ids | join(" ") }}">
     <a href="../{{ card.page | urlencode }}/">
       <span class="mods-card__image">
         {% if card.thumbnail %}

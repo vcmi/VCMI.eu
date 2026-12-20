@@ -835,6 +835,156 @@
     line-height: 1.5;
 }
 
+/* Lineups of towns */
+
+.browser-views.mods-types {
+    flex: none;
+}
+
+
+.browser-lineups {
+    display: grid;
+    gap: 18px;
+}
+
+.browser-lineup {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 22px;
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+.browser-lineup__town {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.browser-lineup__name {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--parchment);
+}
+
+.browser-lineup__name strong {
+    font-family: var(--title-font);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.browser-lineup__name:hover strong {
+    color: var(--gold);
+}
+
+.browser-lineup__image {
+    display: block;
+    width: 220px;
+    aspect-ratio: 16 / 9;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.browser-lineup__levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 14px 12px;
+    align-content: start;
+}
+
+.browser-lineup__level {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.browser-lineup__unit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--parchment);
+    font-size: 14px;
+    line-height: 1.25;
+}
+
+.browser-lineup__unit:hover {
+    color: var(--gold);
+}
+
+.browser-lineup__icon {
+    flex: none;
+    width: 29px;
+    height: 32px;
+    border-radius: 3px;
+}
+
+@media (max-width: 700px) {
+    .browser-lineup {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .browser-lineup__image {
+        width: 100%;
+    }
+}
+
+/* Updated mods */
+
+.browser-updates {
+    display: grid;
+    gap: 0 34px;
+}
+
+.browser-update {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 22px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgb(238 199 111 / .13);
+}
+
+.browser-update__image img,
+.browser-update__image .browser__no-image {
+    display: block;
+    width: 200px;
+    aspect-ratio: 16 / 9;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.browser__version {
+    display: block;
+    margin-top: 2px;
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.mods .browser-update ul {
+    margin: 8px 0 4px;
+    padding-left: 18px;
+    color: #dccfb5;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.mods .browser-note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    .browser-update {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
 /* Artifacts and spells */
 
 .browser-entries {

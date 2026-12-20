@@ -71,9 +71,18 @@ def get_repository_url(mod):
     # https://github.com/<owner>/<repository>
     return "/".join(mod["download"].split("/")[:5])
 
+LANGUAGE_NAMES = {"tchinese": "Traditional Chinese"}
+
+def get_language_name(language):
+    return LANGUAGE_NAMES.get(language, language.capitalize())
+
+def get_languages(mod):
+    """Returns IDs of the languages that the mod can be played in, e.g. ["english", "polish"]"""
+    return sorted({mod.get("language") or "english"} | {k for k, v in mod.items() if isinstance(v, dict) and "translations" in v})
+
 def get_translations(mod):
     """Returns progress in percent by language, or None if it is not known"""
-    translations = {k.capitalize(): v.get("progress") for k, v in mod.items() if isinstance(v, dict) and "translations" in v}
+    translations = {get_language_name(k): v.get("progress") for k, v in mod.items() if isinstance(v, dict) and "translations" in v}
     return dict(sorted(translations.items(), key=lambda x: (-(x[1] or 0), x[0])))
 
 def parse_version(text):
