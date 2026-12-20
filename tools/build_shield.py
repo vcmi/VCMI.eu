@@ -1,6 +1,6 @@
 """Converts Blender file of the VCMI shield into files used by the home page:
 
-    blender -b --factory-startup vcmi-shield-v3.blend -P tools/build_shield.py -- <output directory>
+    blender -b --factory-startup tools/vcmi-shield-v3.blend -P tools/build_shield.py -- <output directory>
 
 Creates simplified model with baked textures (shield.glb) and an image for browsers without WebGL (shield.webp)
 Requires Blender 5.0 or newer
