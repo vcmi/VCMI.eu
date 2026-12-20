@@ -24,18 +24,14 @@
         }
     }
 
-    /** Animates number in element from its previous value */
+    /** Animates number in element from zero */
     function countUp(element, value) {
-        const previous = Number(element.dataset.value || 0);
-        const duration = reducedMotion || previous === value ? 0 : 1200;
+        const duration = reducedMotion ? 0 : 1200;
         const start = performance.now();
-        element.dataset.value = value;
 
         function update(now) {
-            if (Number(element.dataset.value) !== value)
-                return;
             const progress = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-            element.textContent = Math.round(previous + (value - previous) * (1 - (1 - progress) ** 3)).toLocaleString("en");
+            element.textContent = Math.round(value * (1 - (1 - progress) ** 3)).toLocaleString("en");
             if (progress < 1)
                 requestAnimationFrame(update);
         }

@@ -279,7 +279,13 @@
     height: 8px;
     border-radius: 0 4px 4px 0;
     background: var(--mark);
-    transition: width .8s cubic-bezier(.2, .7, .2, 1), background-color .15s;
+    transform-origin: left;
+    transition: background-color .15s;
+    animation: lobby-grow .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes lobby-grow {
+    from { transform: scaleX(0); }
 }
 
 .lobby-bars li:hover .lobby-bars__bar {

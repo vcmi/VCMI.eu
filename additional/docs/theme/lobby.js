@@ -1,6 +1,5 @@
 /* Content of the lobby page, based on API of the lobby: https://api.vcmi.eu */
 (function () {
-    const UPDATE_INTERVAL = 60000;
     const HOUR = 3600000;
     const MAX_BARS = 7;
     const BUILT_IN_MODS = ["core", "vcmi"];
@@ -21,7 +20,6 @@
 
     let modIndex = {};
     let hours = [];
-    let updatedAt = null;
 
     function create(name, className, text) {
         const element = document.createElement(name);
@@ -127,32 +125,20 @@
 
     // Charts
 
-    /** bars -- objects with name, value, text, details and optional url. Elements are reused, so that changes are animated */
+    /** bars -- objects with name, value, text, details and optional url */
     function showBars(container, bars, maximum) {
-        while (container.children.length > bars.length)
-            container.lastElementChild.remove();
-
-        bars.forEach((bar, i) => {
-            let row = container.children[i];
-            const isNew = !row;
-            if (isNew) {
-                row = create("li");
-                row.append("", "", create("span", "lobby-bars__bar"));
-                row.addEventListener("pointermove", event => showTooltip(row.dataset.value, row.dataset.details, event.clientX, event.clientY));
-                row.addEventListener("pointerleave", hideTooltip);
-                container.append(row);
-            }
-            const name = create(bar.url ? "a" : "span", "lobby-bars__name", bar.name);
-            if (bar.url)
-                name.href = bar.url;
-            const mark = row.querySelector(".lobby-bars__bar");
-            row.replaceChildren(name, create("span", "lobby-bars__value", bar.text), mark);
-            row.dataset.value = bar.text;
-            row.dataset.details = bar.details;
-            if (isNew)
-                mark.style.setProperty("--share", 0);
-            requestAnimationFrame(() => mark.style.setProperty("--share", maximum ? bar.value / maximum : 0));
-        });
+        container.replaceChildren(...bars.map(({ name, value, text, details, url }) => {
+            const row = create("li");
+            const label = create(url ? "a" : "span", "lobby-bars__name", name);
+            if (url)
+                label.href = url;
+            const mark = create("span", "lobby-bars__bar");
+            mark.style.setProperty("--share", value / maximum);
+            row.append(label, create("span", "lobby-bars__value", text), mark);
+            row.addEventListener("pointermove", event => showTooltip(text, details, event.clientX, event.clientY));
+            row.addEventListener("pointerleave", hideTooltip);
+            return row;
+        }));
     }
 
     /** Shows how many games have each of the values, and combines rare values */
@@ -321,43 +307,27 @@
         showBars(find("days"), bars, Math.max(...bars.map(x => x.value)));
     }
 
-    async function update() {
+    async function start() {
         try {
-            const [stats, { rooms, limit }] = await Promise.all([load(page.dataset.stats), load(page.dataset.rooms)]);
+            const [stats, { rooms, limit }, mods] = await Promise.all([
+                load(page.dataset.stats),
+                load(page.dataset.rooms),
+                load(page.dataset.mods).catch(() => ({})) // names are derived from IDs without it
+            ]);
+            modIndex = mods;
             page.querySelector(".lobby-content").hidden = false;
             showStats(stats);
             showRooms(rooms);
             showCharts(rooms, rooms.length >= limit);
-            updatedAt = new Date();
-            status.textContent = `Updated at ${formatHour(updatedAt)}, refreshes every minute.`;
+            status.textContent = `As of ${formatHour(Date.now())}. Reload the page for current data.`;
         } catch (error) {
             console.warn("Could not load data of the lobby:", error);
-            status.textContent = updatedAt
-                ? `Could not refresh, this is the state of ${formatHour(updatedAt)}. Trying again every minute.`
-                : "The lobby does not respond at the moment. Trying again every minute.";
-            if (!updatedAt)
-                page.querySelector(".home-stats").hidden = true;
+            page.querySelector(".home-stats").hidden = true;
+            status.textContent = "The lobby does not respond at the moment. Please try again later.";
+            return;
         }
-        if (updatedAt)
-            page.querySelector(".home-stats").hidden = false;
-    }
-
-    async function start() {
-        modIndex = await load(page.dataset.mods).catch(() => ({})); // names are derived from IDs without it
-        await update();
         revealOnScroll(page.querySelectorAll(".lobby-section + .lobby-section > *"));
-
-        const observer = new ResizeObserver(drawHours);
-        observer.observe(find("hours"));
-        const timer = setInterval(() => {
-            if (!page.isConnected) {
-                // page was left by instant navigation
-                clearInterval(timer);
-                observer.disconnect();
-            } else if (!document.hidden) {
-                update();
-            }
-        }, UPDATE_INTERVAL);
+        new ResizeObserver(drawHours).observe(find("hours"));
     }
     start();
 })();
