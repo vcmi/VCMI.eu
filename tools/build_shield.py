@@ -15,7 +15,7 @@ import numpy as np
 
 TRIANGLES = {"Shield": 12000, "Rivets": 4800, "LogoGold": 5000, "LogoOutline": 7000}
 TEXTURE_SIZE = 2048
-BACK_SIDE_SCALE = 0.3 # back side is rarely visible, so it gets less space in textures
+BACK_SIDE_SCALE = 0.55 # back side is rarely visible, so it gets less space in textures
 OUTPUT = sys.argv[sys.argv.index("--") + 1]
 
 scene = bpy.context.scene
@@ -39,6 +39,48 @@ def render_fallback():
     scene.render.filepath = os.path.join(OUTPUT, "shield.webp")
     scene.camera = bpy.data.objects['IconCamera']
     bpy.ops.render.render(write_still=True)
+
+def improve_back_side():
+    """Replaces plain color of the back side with steel of the front side, with subtle brushing and hammer marks"""
+    material = bpy.data.materials["Shield_Steel"].copy()
+    tree = material.node_tree
+    shader = next(x for x in tree.nodes if x.type == 'BSDF_PRINCIPLED')
+    coordinates = tree.nodes.new('ShaderNodeTexCoord')
+
+    def add_math(operation, first, second):
+        node = tree.nodes.new('ShaderNodeMath')
+        node.operation = operation
+        for x, value in zip(node.inputs, [first, second]):
+            if isinstance(value, (int, float)):
+                x.default_value = value
+            else:
+                tree.links.new(value, x)
+        return node.outputs[0]
+
+    mapping = tree.nodes.new('ShaderNodeMapping')
+    mapping.inputs['Scale'].default_value = (4, 150, 4)
+    tree.links.new(coordinates.outputs['Object'], mapping.inputs['Vector'])
+    brushing = tree.nodes.new('ShaderNodeTexNoise')
+    brushing.inputs['Scale'].default_value = 1
+    brushing.inputs['Detail'].default_value = 5
+    tree.links.new(mapping.outputs['Vector'], brushing.inputs['Vector'])
+
+    marks = tree.nodes.new('ShaderNodeTexNoise')
+    marks.inputs['Scale'].default_value = 14
+    marks.inputs['Detail'].default_value = 2
+    tree.links.new(coordinates.outputs['Object'], marks.inputs['Vector'])
+
+    structure = add_math('ADD', add_math('MULTIPLY', brushing.outputs[0], 0.7), add_math('MULTIPLY', marks.outputs[0], 0.3))
+    color = tree.nodes.new('ShaderNodeVectorMath')
+    color.operation = 'SCALE'
+    tree.links.new(shader.inputs['Base Color'].links[0].from_socket, color.inputs['Vector'])
+    tree.links.new(add_math('ADD', add_math('MULTIPLY', structure, 0.3), 0.3), color.inputs['Scale'])
+    tree.links.new(color.outputs['Vector'], shader.inputs['Base Color'])
+    tree.links.new(add_math('ADD', add_math('MULTIPLY', structure, 0.4), 0.2), shader.inputs['Roughness'])
+
+    for slot in bpy.data.objects["Shield"].material_slots:
+        if slot.material.name == "Shield_Back":
+            slot.material = material
 
 def create_source(name):
     """Returns copy with applied modifiers and transform"""
@@ -64,6 +106,11 @@ def create_simplified(source, triangles):
         bpy.ops.object.modifier_apply(modifier=x.name)
     return target
 
+def find_back_side(target):
+    """Returns polygons that face away from the camera, which looks along +Y"""
+    rotation = target.matrix_world.to_3x3()
+    return [x for x in target.data.polygons if (rotation @ x.normal).normalized().y > 0.5]
+
 def unwrap(targets):
     select(targets, targets[0])
     bpy.ops.object.mode_set(mode='EDIT')
@@ -72,12 +119,10 @@ def unwrap(targets):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT')
     for target in targets:
-        rotation = target.matrix_world.to_3x3()
         uvs = target.data.uv_layers.active.data
-        for polygon in target.data.polygons:
-            if (rotation @ polygon.normal).normalized().y > 0.5: # camera looks along +Y
-                for i in polygon.loop_indices:
-                    uvs[i].uv *= BACK_SIDE_SCALE
+        for polygon in find_back_side(target):
+            for i in polygon.loop_indices:
+                uvs[i].uv *= BACK_SIDE_SCALE
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(margin=0.002, rotate=True)
@@ -200,6 +245,7 @@ def quantize(path):
         file.write(struct.pack('<I4s', offset, b'BIN\0') + b''.join(chunks))
 
 render_fallback()
+improve_back_side()
 
 pairs = []
 for name, triangles in TRIANGLES.items():
@@ -209,6 +255,8 @@ for x in list(scene.objects):
     if all(x not in pair for pair in pairs):
         bpy.data.objects.remove(x)
 targets = [target for _, target in pairs]
+for polygon in find_back_side(targets[list(TRIANGLES).index("Shield")]):
+    polygon.use_smooth = False # consists of two flat areas
 unwrap(targets)
 
 scene.cycles.samples = 1
