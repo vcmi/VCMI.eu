@@ -5,7 +5,7 @@ on:
       - master 
       - main
   schedule:
-    - cron: '0 2 * * 0' #every sunday 02:00
+    - cron: '0 2 * * 0,3' #every sunday and wednesday 02:00. Caches are removed after 7 days without use
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           key: mkdocs-material-${{ env.cache_id }}
-          path: .cache
+          path: .cache/plugin
           restore-keys: |
             mkdocs-material-
       - name: Install system dependencies
@@ -35,7 +35,18 @@ jobs:
           sudo apt-get install -y libjpeg-dev pngquant 7zip vcmi
       - run: pip install -r requirements.txt
       - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          key: mods-${{ github.run_id }}
+          path: .cache/mods
+          restore-keys: |
+            mods-
       - run: python3 src/build.py
+      - uses: actions/cache/save@v4
+        if: always() # mods that were already processed do not have to be downloaded again after a failure
+        with:
+          key: mods-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/mods
       - name: Use address of GitHub Pages in forks
         if: github.repository != 'vcmi/VCMI.eu'
         run: |

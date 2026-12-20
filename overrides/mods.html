@@ -1,0 +1,24 @@
+<!-- Overview of mods. Content is created by src/build_mod_overview.py, styles are in theme/mods.css -->
+
+{% extends "main.html" %}
+
+{% block tabs %}
+{{ super() }}
+<link rel="stylesheet" href="{{ 'theme/home.css' | url }}">
+<link rel="stylesheet" href="{{ 'theme/mods.css' | url }}">
+
+<div class="home mods">
+  <section class="home-hero mods-hero">
+    <div class="mods-inner">
+      <h1>{{ page.meta.count }} ways to extend the game</h1>
+      <p>New towns, creatures, campaigns, maps, graphics and translations. Open the mods section of the launcher to install them, or <a href="{{ 'modders/Readme/' | url }}">create your own</a>.</p>
+    </div>
+  </section>
+  <section class="mods-inner mods-content">
+    {{ page.content }}
+  </section>
+</div>
+
+<script src="{{ 'theme/mods.js' | url }}"></script>
+{% endblock %}
+{% block container %}{% endblock %}

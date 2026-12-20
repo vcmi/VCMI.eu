@@ -3,7 +3,6 @@ mkdocs-include-dir-to-nav==1.2.0
 mkdocs-material==9.8.3
 mkdocs-glightbox==0.3.7 # newer versions (tested up to 0.5.3) open the lightbox without image after navigation.instant loaded the page
 mkdocs-rss-plugin==1.20.0
-mdutils==1.9.1
 json5==0.17.3
 pillow==13.0.0
 numpy==2.5.5

@@ -1,0 +1,188 @@
+{# Markdown is only used for headings and the description. Headings are part of the table of contents #}
+{% macro heading(text, level) %}{{ "#" * level }} {{ text | safe }}{% endmacro %}
+
+{% macro links(mods) %}
+{% for mod in mods %}{% if mod.page %}<a href="../../{{ mod.page | urlencode }}/">{{ mod.name }}</a>{% else %}{{ mod.name }}{% endif %}{{ ", " if not loop.last }}{% endfor %}
+{% endmacro %}
+
+{% macro town(object) %}
+<div class="mod-town">
+  {% if object.screen %}
+  <div class="mod-town__screen"><img src="{{ image(object.screen) }}" alt="Town screen of {{ object.name }}" loading="lazy"></div>
+  {% endif %}
+  <div class="mod-town__text">
+    <b class="mod-town__name">{{ object.name }}</b>
+    {% if object.details %}<span class="mod-details">{{ object.details | join(" · ") }}</span>{% endif %}
+    {% if object.description %}<p>{{ object.description | safe }}</p>{% endif %}
+  </div>
+  {% if object.puzzle %}
+  <div class="mod-town__puzzle"><img src="{{ image(object.puzzle) }}" alt="Puzzle map of {{ object.name }}" loading="lazy"></div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro creature(object) %}
+<article class="mod-creature">
+  <div class="mod-creature__stage">
+    {% if object.animation %}
+    <img class="off-glb" src="{{ image(object.animation.image) }}" width="{{ object.animation.width }}" height="{{ object.animation.height }}" alt="" loading="lazy">
+    {% elif object.icon %}
+    <img class="off-glb" src="{{ image(object.icon) }}" alt="" loading="lazy">
+    {% endif %}
+    {% if object.level and not object.is_special %}<span class="mod-creature__level">Level {{ object.level }}</span>{% endif %}
+  </div>
+  <div class="mod-creature__name">
+    {% if object.icon %}<img class="off-glb" src="{{ image(object.icon) }}" width="29" height="32" alt="" loading="lazy">{% endif %}
+    <b>{{ object.name }}</b>
+  </div>
+  <dl>
+    {% for name, value in object.stats.items() if value is not none %}
+    <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+</article>
+{% endmacro %}
+
+{% macro entry(object) %}
+<article class="mod-entry">
+  {% if object.icon %}<img class="off-glb" src="{{ image(object.icon) }}" alt="" loading="lazy">{% else %}<span></span>{% endif %}
+  <div>
+    <b>{{ object.name }}</b>
+    <span class="mod-details">{{ object.details | join(" · ") }}</span>
+    {% if object.specialty is defined %}<span class="mod-entry__specialty">Specialty: {{ object.specialty }}</span>{% endif %}
+    {% if object.description %}<p>{{ object.description | safe }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro entries(objects) %}
+<div class="mod-entries">
+  {% for object in objects %}
+  {{ entry(object) }}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# objects that players can not directly get are not shown by default #}
+{% macro with_special(objects, title, macro, class) %}
+{% filter compact %}
+<div class="{{ class }}">
+  {% for object in objects if not object.is_special %}
+  {{ macro(object) }}
+  {% endfor %}
+</div>
+{% set special = objects | selectattr("is_special") | list %}
+{% if special %}
+<details class="mod-more">
+  <summary>{{ title }} <span>{{ special | length }}</span></summary>
+  <div class="{{ class }}">
+    {% for object in special %}
+    {{ macro(object) }}
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
+{% endfilter %}
+{% endmacro %}
+
+{{ text | safe }}
+
+{% if screenshots %}
+{{ heading("Screenshots", 2) }}
+
+{% filter compact %}
+<div class="mod-screenshots">
+  {% for name in screenshots %}
+  <div><img src="{{ image(name) }}" alt="Screenshot {{ loop.index }}" loading="lazy"></div>
+  {% endfor %}
+</div>
+{% endfilter %}
+{% endif %}
+
+{% for submod in submods %}
+{% set level = 2 if submods | length == 1 else 3 %}
+{% if submods | length > 1 %}
+{{ heading(submod.name | e, 2) }}
+
+{% if submod.id != mod_id %}
+{{ submod.description }}
+{% endif %}
+{% endif %}
+
+{% for type, objects in submod.content.items() %}
+{{ heading({"towns": "Town" if objects | length == 1 else "Towns"}.get(type, type | capitalize), level) }}
+
+{% if type == "towns" %}
+{% filter compact %}
+{% for object in objects %}
+{{ town(object) }}
+{% endfor %}
+{% endfilter %}
+{% elif type == "creatures" %}
+{{ with_special(objects, "Special creatures, e.g. war machines and summoned units", creature, "mod-creatures") }}
+{% elif type == "spells" %}
+{{ with_special(objects, "Abilities of creatures and other special spells", entry, "mod-entries") }}
+{% else %}
+{{ entries(objects) | compact }}
+{% endif %}
+
+{% endfor %}
+{% endfor %}
+
+{% if optional_parts %}
+{{ heading("Other parts of the mod", 2) }}
+
+{% filter compact %}
+<ul class="mod-parts">
+  {% for part in optional_parts %}
+  <li><b>{{ part.name }}</b>{% if part.description %}<span>{{ part.description }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endfilter %}
+{% endif %}
+
+{% if translations %}
+{{ heading("Languages", 2) }}
+
+{% filter compact %}
+<ul class="mod-languages">
+  {% for language, progress in translations.items() %}
+  <li><span>{{ language }}</span>{% if progress is not none %}<span class="mod-languages__bar"><span style="width: {{ progress }}%"></span></span><span>{{ progress }}%</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endfilter %}
+{% endif %}
+
+{{ heading("Details", 2) }}
+
+{% filter compact %}
+<dl class="mod-facts">
+  <div><dt>Installation</dt><dd>Search for "{{ name }}" in the mods section of the launcher</dd></div>
+  {% if minimum_version %}<div><dt>Requires</dt><dd>VCMI {{ minimum_version }} or newer</dd></div>{% endif %}
+  {% if dependencies %}<div><dt>Needs the mods</dt><dd>{{ links(dependencies) }}</dd></div>{% endif %}
+  {% if conflicts %}<div><dt>Does not work with</dt><dd>{{ links(conflicts) }}</dd></div>{% endif %}
+  {% if license.name %}<div><dt>License</dt><dd>{% if license.url %}<a href="{{ license.url }}">{{ license.name }}</a>{% else %}{{ license.name }}{% endif %}</dd></div>{% endif %}
+</dl>
+{% endfilter %}
+
+{% if changelog %}
+{{ heading("Changelog", 2) }}
+
+{% macro changes(versions) %}
+{% for version, texts in versions %}
+<div class="mod-version"><b>{{ version }}</b><ul>{% for text in texts %}<li>{{ text }}</li>{% endfor %}</ul></div>
+{% endfor %}
+{% endmacro %}
+{% set versions = changelog.items() | list %}
+{% filter compact %}
+<div>
+  {{ changes(versions[:3]) }}
+</div>
+{% if versions | length > 3 %}
+<details class="mod-more">
+  <summary>Older versions <span>{{ versions | length - 3 }}</span></summary>
+  {{ changes(versions[3:]) }}
+</details>
+{% endif %}
+{% endfilter %}
+{% endif %}

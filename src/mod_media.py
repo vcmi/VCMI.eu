@@ -1,4 +1,3 @@
-import base64
 import os
 import zipfile
 from functools import partial
@@ -13,12 +12,6 @@ from mod_storage import find_file
 
 IMAGE_EXTENSIONS = [".png", ".bmp", ".jpg", ".tga", ".pcx"]
 FILE_EXTENSIONS = IMAGE_EXTENSIONS + [".def", ".json"]
-
-def to_html(img, format="PNG", **kwargs):
-    """Returns image as data URL"""
-    buffered = BytesIO()
-    img.save(buffered, format=format, **kwargs)
-    return f"data:image/{format.lower()};base64,{base64.b64encode(buffered.getvalue()).decode()}"
 
 def read_file(path):
     with open(path, "rb") as file:
@@ -119,19 +112,14 @@ class ModMedia:
         img = self.__load_image(mod_id, path)
         return img if img is not None else self.__load_frame(mod_id, path, 0, 0)
 
-    def get_image_html(self, mod_id, path):
-        img = self.get_image(mod_id, path)
-        return to_html(img) if img is not None else ""
-
-    def get_animation_html(self, mod_id, path):
-        """Returns first group of an animation as GIF, cropped to its visible part"""
+    def get_animation(self, mod_id, path):
+        """Returns frames of the first group of an animation, cropped to their visible part"""
         groups = self.__load_animation(mod_id, path)
         if not groups:
-            return ""
+            return []
         frames = [x for x in (load() for load in groups[min(groups)]) if x is not None]
         boxes = [x for x in (frame.convert("RGBa").getbbox() for frame in frames) if x is not None]
         if not boxes:
-            return ""
+            return []
         left, top, right, bottom = zip(*boxes)
-        frames = [x.crop((min(left), min(top), max(right), max(bottom))) for x in frames]
-        return to_html(frames[0], format="GIF", append_images=frames[1:], save_all=True, duration=100, loop=0, disposal=2)
+        return [x.crop((min(left), min(top), max(right), max(bottom))) for x in frames]

@@ -1,32 +1,40 @@
-import os
-import textwrap
+from mod_description import get_page, get_summary, get_translations
+from templating import write_page
 
-from mdutils.mdutils import MdUtils
-from mdutils.tools.Link import Inline
+TYPE_ICONS = {
+    "AI": "material/brain", "Artifacts": "material/ring", "Campaigns": "material/flag-variant", "Creatures": "material/paw", "Expansion": "material/star-four-points",
+    "Graphical": "material/palette", "Heroes": "material/account-star", "Interface": "material/monitor-dashboard", "Maps": "material/map", "Mechanics": "material/cog",
+    "Music": "material/music", "Objects": "material/pine-tree", "Skills": "material/school", "Spells": "material/auto-fix", "Templates": "material/vector-polygon",
+    "Town": "material/castle", "Translation": "material/translate"
+}
 
-from helper import add_table, escape_pipes, format_table_cell, get_mod_description, html_to_text
+def build_mod_overview(mods, pages, images):
+    """pages -- results of build_mod_page by mod ID"""
+    cards = []
+    for mod_id, mod in mods.items():
+        page = pages[mod_id]
+        cards.append({
+            "name": mod["name"],
+            "page": get_page(mod),
+            "type": mod["modType"],
+            "icon": TYPE_ICONS.get(mod["modType"], "material/puzzle"),
+            "thumbnail": page["thumbnail"],
+            "summary": get_summary(mod),
+            "counts": [f"{count} {name if count != 1 else name.removesuffix('s').replace('heroe', 'hero')}" for name, count in page["counts"].items() if count],
+            "languages": len(get_translations(mod)),
+            "stars": mod.get("githubStars") or 0,
+            "size": mod.get("downloadSize") or 0
+        })
+    cards.sort(key=lambda x: (-x["stars"], x["name"].lower()))
 
-DESCRIPTION_LENGTH = 300
+    types = {}
+    for card in cards:
+        types[card["type"]] = types.get(card["type"], 0) + 1
+    types = dict(sorted(types.items(), key=lambda x: (-x[1], x[0])))
 
-def build_mod_overview(mods):
-    os.makedirs("docs/Mod Repository", exist_ok=True)
-    md = MdUtils(file_name='docs/Mod Repository/Overview', title='Overview')
-    add_table(md, ["Mod", "Type", "Description", "Version", "Translations"], [create_row(mod) for mod in mods.values()])
-    md.create_md_file()
-
-def create_row(mod):
-    name = escape_pipes(mod["name"])
-    translations = [k for k, v in mod.items() if isinstance(v, dict) and "translations" in v]
-    return [
-        Inline.new_link(f'../{mod["modType"]}/{name}', text=name),
-        mod["modType"],
-        format_table_cell(shorten(html_to_text(get_mod_description(mod) or "(no description provided)"))),
-        mod["version"],
-        ", ".join(translations)
-    ]
-
-def shorten(text):
-    parts = textwrap.wrap(text, width=DESCRIPTION_LENGTH, break_long_words=False, replace_whitespace=False)
-    if not parts or len(parts[0]) == len(text):
-        return text
-    return parts[0] + " [...]"
+    description = "Mods for VCMI: towns, creatures, heroes, maps, graphics and translations"
+    write_page("docs/Mod Repository/Overview.md", "overview.md.jinja", "Mods", description, {
+        "template": "mods.html",
+        "hide": ["navigation", "toc"],
+        "count": len(cards)
+    }, cards=cards, types=types, image=lambda x: "../../" + images.publish(x))

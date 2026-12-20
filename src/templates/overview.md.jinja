@@ -1,0 +1,47 @@
+{% filter compact %}
+<div class="mods-filter" hidden>
+  <label class="mods-search">{{ icon("material/magnify") }}<input type="search" id="mods-search" placeholder="Search in mods" aria-label="Search in mods" autocomplete="off"></label>
+  <label class="mods-sort">Sort by <select id="mods-sort"><option value="stars">popularity</option><option value="name">name</option><option value="size">size</option></select></label>
+  <div class="mods-types" role="group" aria-label="Type of mod">
+    <button type="button" data-type="" aria-pressed="true">All <span>{{ cards | length }}</span></button>
+    {% for type, count in types.items() %}
+    <button type="button" data-type="{{ type }}" aria-pressed="false">{{ type }} <span>{{ count }}</span></button>
+    {% endfor %}
+  </div>
+</div>
+<p class="mods-empty" hidden>No mod matches your search.</p>
+<ul class="mods-list">
+  {% for card in cards %}
+  <li class="mods-card" data-type="{{ card.type }}" data-name="{{ card.name }}" data-stars="{{ card.stars }}" data-size="{{ card.size }}">
+    <a href="../{{ card.page | urlencode }}/">
+      <span class="mods-card__image">
+        {% if card.thumbnail %}
+        <img class="off-glb" src="{{ image(card.thumbnail) }}" width="480" height="270" alt="" loading="lazy">
+        {% else %}
+        {{ icon(card.icon) }}
+        {% endif %}
+      </span>
+      <span class="mods-card__type">{{ icon(card.icon) }}{{ card.type }}</span>
+      <strong>{{ card.name }}</strong>
+      <span class="mods-card__text">{{ card.summary }}</span>
+      <span class="mods-card__info">
+        {% if card.counts %}
+        <span>{{ card.counts | join(", ") }}</span>
+        {% endif %}
+        {% if card.stars %}
+        <span>{{ icon("material/star") }}{{ card.stars }}</span>
+        {% endif %}
+        {% if card.languages %}
+        <span>{{ icon("material/translate") }}{{ card.languages }}</span>
+        {% endif %}
+        {% if card.size %}
+        <span>{{ "%d" % card.size if card.size >= 10 else "%.1f" % card.size }} MB</span>
+        {% endif %}
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+<button type="button" class="home-button mods-more" hidden>Show all</button>
+{% endfilter %}
+

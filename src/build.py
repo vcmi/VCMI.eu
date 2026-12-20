@@ -4,11 +4,15 @@ import os
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 from build_extract_main_repo import build_extract_main_repo
 from build_mod_overview import build_mod_overview
 from build_mod_page import build_mod_page
 from helper import download, load_vcmi_json
+from mod_cache import ModCache
+from mod_description import get_page
+from mod_images import ImageStore
 from mod_storage import ModStorage
 from vcmi_server import VcmiServer
 
@@ -17,6 +21,8 @@ SETTINGS_SCHEMA_URL = "https://raw.githubusercontent.com/vcmi/vcmi/develop/confi
 
 # the build fails if more mods have missing or incomplete pages, to not replace a working website due to incompatible changes in VCMI
 MAX_FAILED_MODS_SHARE = 0.1
+
+CACHE_PATH = ".cache/mods"
 
 log = logging.getLogger('VCMI')
 
@@ -34,24 +40,27 @@ def load_mod_repo():
     """Returns all available mods by mod ID, with None for mods that can not be loaded"""
     settings_schema = load_vcmi_json(download(SETTINGS_SCHEMA_URL))
     url = settings_schema["properties"]["launcher"]["properties"]["defaultRepositoryURL"]["default"]
-    mod_repo = {}
-    for mod_id, entry in load_vcmi_json(download(url))["availableMods"].items():
+    entries = {k.lower(): v for k, v in load_vcmi_json(download(url))["availableMods"].items()}
+
+    def try_load_mod(mod_id):
         try:
-            mod_repo[mod_id.lower()] = load_mod(entry)
+            return load_mod(entries[mod_id])
         except Exception:
             log.exception('failed to load ' + mod_id)
-            mod_repo[mod_id.lower()] = None
-    return mod_repo
+            return None
+
+    with ThreadPoolExecutor(8) as executor:
+        return dict(zip(entries, executor.map(try_load_mod, entries)))
 
 def write_mod_index(mods):
     """Names and pages of mods, for the lobby page. API of the lobby only provides IDs"""
     os.makedirs("docs/assets", exist_ok=True)
     with open("docs/assets/mods.json", "w", encoding="utf-8") as file:
-        json.dump({k: {"name": v["name"], "page": f'{v["modType"]}/{v["name"]}'} for k, v in mods.items()}, file, ensure_ascii=False)
+        json.dump({k: {"name": v["name"], "page": get_page(v)} for k, v in mods.items()}, file, ensure_ascii=False)
 
-def build_mod_pages(mods, mod_repo):
-    """Returns IDs of mods with missing or incomplete pages"""
-    failed_mods = []
+def build_mod_pages(mods, mod_repo, images):
+    """Returns results of build_mod_page by mod ID"""
+    pages = {}
     # mods that are kept on disk since other mods need them
     dependencies = {x.lower().split(".")[0] for mod in mods.values() for x in mod.get("depends") or []}
 
@@ -60,13 +69,13 @@ def build_mod_pages(mods, mod_repo):
         os.makedirs(mods_path)
         storage = ModStorage(mod_repo, mods_path)
         server = VcmiServer(os.path.join(tempdirname, "server"))
+        cache = ModCache(os.path.join(CACHE_PATH, "data"), mod_repo, server.get_version(), images)
 
         for mod_id, mod in mods.items():
-            if not build_mod_page(mod_id, mod, storage, server):
-                failed_mods.append(mod_id)
+            pages[mod_id] = build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache)
             if mod_id not in dependencies:
                 storage.remove(mod_id)
-    return failed_mods
+    return pages
 
 def main(selected_ids):
     """selected_ids -- IDs of mods to build, for local tests. Builds all mods if empty"""
@@ -87,9 +96,13 @@ def main(selected_ids):
     log.info('Create main page')
     build_extract_main_repo(download(VCMI_URL))
     log.info('Create mod pages')
-    build_mod_overview(mods)
+    images = ImageStore(os.path.join(CACHE_PATH, "images"), "docs")
+    pages = build_mod_pages(mods, mod_repo, images)
+    build_mod_overview(mods, pages, images)
+    if not selected_ids:
+        images.remove_unpublished()
     write_mod_index(mods)
-    failed_mods = [x for x in selected_mods if x not in mods] + build_mod_pages(mods, mod_repo)
+    failed_mods = [x for x in selected_mods if x not in mods or not pages[x]["is_complete"]]
     log.info('finished')
 
     if failed_mods:

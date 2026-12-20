@@ -40,6 +40,14 @@ class VcmiServer:
             file.write(download(H3_DATA_URL))
         subprocess.run(["7z", "x", "-y", "-o" + data_path, archive], check=True, stdout=subprocess.DEVNULL)
 
+    def get_version(self):
+        """Returns version of the release, e.g. 1.8.0"""
+        output = subprocess.run([self.__executable, "--version"], check=True, env=self.__get_environment(), capture_output=True, text=True, timeout=TIMEOUT_SECONDS).stdout
+        return re.search(r"\d+\.\d+\.\d+", output)[0]
+
+    def __get_environment(self):
+        return os.environ | {f"XDG_{x.upper()}_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}
+
     def __check_export(self):
         """Detects incompatible versions of VCMI before any mod is processed"""
         self.__install_mods({})
@@ -95,12 +103,11 @@ class VcmiServer:
 
     def __run(self):
         shutil.rmtree(self.__export_path, ignore_errors=True)
-        env = os.environ | {f"XDG_{x.upper()}_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}
         log_path = os.path.join(self.__directory, "server.log")
         try:
             with open(log_path, "wb") as file:
                 # versions without this option ignore it and wait for players until timeout
-                subprocess.run([self.__executable, "--export-config"], check=True, env=env, stdout=file, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS)
+                subprocess.run([self.__executable, "--export-config"], check=True, env=self.__get_environment(), stdout=file, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS)
         except subprocess.SubprocessError:
             with open(log_path, encoding="utf-8", errors="replace") as file:
                 log.error('vcmiserver failed, end of its log:\n' + "".join(file.readlines()[-20:]))
