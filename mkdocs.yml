@@ -86,7 +86,7 @@ extra:
 extra_css:
   - theme/extra.css
 extra_javascript:
-  - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
+  - https://unpkg.com/tablesort@5.8.0/dist/tablesort.min.js
   - theme/tablesort.js
 copyright: >
   <style>.do-cr{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;}@media(max-width:600px){.do-cr{flex-wrap:wrap;}}</style>
