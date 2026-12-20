@@ -232,7 +232,46 @@
         return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
     }
 
-    /** Tracks rotation of the shield: it turns towards the pointer, and can be spun by dragging */
+    /**
+     * Calls the function when the device is tilted, with values between -1 and 1 as for position of the pointer.
+     * Does nothing on devices without sensor, and on iOS, which would show a permission dialog
+     */
+    function trackTilt(callback, signal) {
+        const RANGE = 25 * Math.PI / 180;
+        const ADAPTATION_TIME = 4; // in seconds, until the way in which the device is held is considered as neutral
+        const limit = value => Math.max(-1, Math.min(1, value));
+        let neutral = null;
+        let previousTime = 0;
+
+        addEventListener("deviceorientation", event => {
+            if (event.beta === null || event.gamma === null)
+                return;
+            const beta = event.beta * Math.PI / 180;
+            const gamma = event.gamma * Math.PI / 180;
+            const angle = (screen.orientation?.angle || 0) * Math.PI / 180;
+
+            // direction to the sky, relative to the device and then to the screen. Unlike the angles, it has no jumps
+            const deviceX = -Math.cos(beta) * Math.sin(gamma);
+            const deviceY = Math.sin(beta);
+            const x = deviceX * Math.cos(angle) - deviceY * Math.sin(angle);
+            const y = deviceX * Math.sin(angle) + deviceY * Math.cos(angle);
+            const z = Math.cos(beta) * Math.cos(gamma);
+            const roll = Math.asin(limit(-x));
+            const pitch = Math.atan2(y, z);
+
+            neutral ??= { roll, pitch };
+            const elapsed = previousTime ? (event.timeStamp - previousTime) / 1000 : 0;
+            previousTime = event.timeStamp;
+            const strength = 1 - Math.exp(-elapsed / ADAPTATION_TIME);
+            neutral.roll += (roll - neutral.roll) * strength;
+            neutral.pitch += (pitch - neutral.pitch) * strength;
+
+            // the shield keeps its direction while the screen is tilted, as if it was behind a window
+            callback(limit((neutral.roll - roll) / RANGE), limit((neutral.pitch - pitch) / RANGE));
+        }, { signal });
+    }
+
+    /** Tracks rotation of the shield: it turns towards the pointer or with the device, and can be spun by dragging */
     function createMotion(hero, handle, signal) {
         const pointer = { x: 0, y: 0 };
         const state = { yaw: -4.2, pitch: .25, speed: 0 };
@@ -250,6 +289,10 @@
             }
         }, { signal });
         hero.addEventListener("pointerleave", () => { pointer.x = pointer.y = 0; }, { signal });
+        trackTilt((x, y) => {
+            pointer.x = x;
+            pointer.y = y;
+        }, signal);
         handle.addEventListener("pointerdown", event => {
             dragStart = event.clientX;
             handle.setPointerCapture(event.pointerId);
