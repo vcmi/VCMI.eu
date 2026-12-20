@@ -1,5 +1,5 @@
 site_name: VCMI - Open Heroes 3
-site_url: https://vcmi.eu
+site_url: !ENV [SITE_URL, "https://vcmi.eu"]
 plugins:
   - include_dir_to_nav
   - blog:
