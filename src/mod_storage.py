@@ -37,7 +37,7 @@ class ModStorage:
         with tempfile.TemporaryDirectory(dir=self.__directory) as tempdirname:
             with zipfile.ZipFile(io.BytesIO(download(url)), "r") as z:
                 z.extractall(tempdirname)
-            candidates = [subdir for subdir, dirs, files in os.walk(tempdirname) if any(x.lower() == "mod.json" for x in files)]
+            candidates = [subdir for subdir, _, _ in os.walk(tempdirname) if find_file(subdir, "mod.json")]
             if not candidates:
                 raise FileNotFoundError("No mod.json in " + url)
             shutil.move(min(candidates, key=lambda x: x.count(os.sep)), path)
@@ -68,19 +68,18 @@ class ModStorage:
         queue = [root_id]
         while queue:
             mod_id = queue.pop()
-            root = mod_id.split(".")[0]
-            if root not in self.__mod_repo:
-                log.warning('dependency is not in mod repository: ' + mod_id)
-                result.discard(mod_id)
+            if mod_id in result:
                 continue
-            path = self.get_mods(root).get(mod_id)
+            path = self.__find_mod(mod_id)
             if path is None:
-                log.warning('dependency does not exist: ' + mod_id)
-                result.discard(mod_id)
+                log.warning('dependency is not available: ' + mod_id)
                 continue
-            required = {x.lower() for x in self.get_mod_config(path).get("depends", [])}
+            result.add(mod_id)
+            queue.extend(x.lower() for x in self.get_mod_config(path).get("depends", []))
             if "." in mod_id:
-                required.add(mod_id.rsplit(".", 1)[0])
-            queue.extend(required - result - {root_id})
-            result |= required - {root_id}
-        return result
+                queue.append(mod_id.rsplit(".", 1)[0])
+        return result - {root_id}
+
+    def __find_mod(self, mod_id):
+        root = mod_id.split(".")[0]
+        return self.get_mods(root).get(mod_id) if root in self.__mod_repo else None

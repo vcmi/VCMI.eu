@@ -28,11 +28,14 @@ class VcmiServer:
             raise FileNotFoundError("vcmiserver not found. Install VCMI 1.8 or set VCMI_SERVER to path of the executable")
 
         os.makedirs(os.path.dirname(self.__settings_path))
-        os.makedirs(os.path.join(directory, "data/vcmi"))
-        archive = os.path.join(directory, "heroes3.7z")
+        self.__install_h3_data(os.path.join(directory, "data/vcmi"))
+
+    def __install_h3_data(self, data_path):
+        os.makedirs(data_path)
+        archive = os.path.join(self.__directory, "heroes3.7z")
         with open(archive, "wb") as file:
             file.write(download(H3_DATA_URL))
-        subprocess.run(["7z", "x", "-y", "-o" + os.path.join(directory, "data/vcmi"), archive], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["7z", "x", "-y", "-o" + data_path, archive], check=True, stdout=subprocess.DEVNULL)
 
     def export(self, root_id, root_paths, dependencies):
         """Returns configuration of all active mods: result[mod ID][content type][object name]
@@ -40,29 +43,40 @@ class VcmiServer:
         root_paths -- directories of the mod and of root mods of its dependencies, by mod ID
         dependencies -- mod IDs to activate in addition to submods that are active by default
         """
+        self.__install_mods(root_paths)
+        self.__write_preset(list(root_paths), dependencies)
+        self.__run()
+
+        # server removes mods that can not be loaded from the preset and does not report an error
+        if root_id not in self.__read_active_mods():
+            log.error('mod was not loaded by VCMI, probably due to missing dependencies: ' + root_id)
+
+        return self.__load_export()
+
+    def __install_mods(self, root_paths):
         shutil.rmtree(self.__mods_path, ignore_errors=True)
-        shutil.rmtree(self.__export_path, ignore_errors=True)
         os.makedirs(self.__mods_path)
         for mod_id, path in root_paths.items():
             os.symlink(os.path.abspath(path), os.path.join(self.__mods_path, mod_id))
 
+    def __write_preset(self, root_ids, dependencies):
         settings = {}
         for mod_id in dependencies:
-            if "." in mod_id:
-                root, submod = mod_id.split(".", 1)
+            root, _, submod = mod_id.partition(".")
+            if submod:
                 settings.setdefault(root, {})[submod] = True
+        preset = {"mods": ["vcmi"] + root_ids, "settings": settings}
         with open(self.__settings_path, "w") as file:
-            json.dump({"activePreset": "default", "presets": {"default": {"mods": ["vcmi"] + list(root_paths), "settings": settings}}}, file)
+            json.dump({"activePreset": "default", "presets": {"default": preset}}, file)
 
-        env = os.environ | {"XDG_" + x.upper() + "_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}
-        subprocess.run([self.__executable, "--export-config"], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
-
-        # server removes mods that can not be loaded from the preset and does not report an error
+    def __read_active_mods(self):
         with open(self.__settings_path) as file:
-            if root_id not in json.load(file)["presets"]["default"]["mods"]:
-                log.error('mod was not loaded by VCMI, probably due to missing dependencies: ' + root_id)
+            return json.load(file)["presets"]["default"]["mods"]
 
-        return self.__load_export()
+    def __run(self):
+        shutil.rmtree(self.__export_path, ignore_errors=True)
+        env = os.environ | {f"XDG_{x.upper()}_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}
+        subprocess.run([self.__executable, "--export-config"], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
 
     def __load_export(self):
         result = {}
