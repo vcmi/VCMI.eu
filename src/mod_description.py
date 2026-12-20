@@ -48,7 +48,15 @@ def get_translations(mod):
     translations = {k.capitalize(): v.get("progress") for k, v in mod.items() if isinstance(v, dict) and "translations" in v}
     return dict(sorted(translations.items(), key=lambda x: (-(x[1] or 0), x[0])))
 
+def parse_version(text):
+    """Returns first version number of the text as list, e.g. [1, 30] for 'v1.30 (10/11/2026)'"""
+    match = re.search(r"\d+(\.\d+)*", text)
+    return [int(x) for x in match[0].split(".")] if match else []
+
 def get_changelog(mod):
-    """Returns changes by version, newest first as in mod.json"""
+    """Returns changes by version, newest first as in the launcher. Order in mod.json is different in every mod"""
     changelog = mod.get("changelog")
-    return {k: [str(x) for x in v] for k, v in changelog.items() if isinstance(v, list)} if isinstance(changelog, dict) else {}
+    if not isinstance(changelog, dict):
+        return {}
+    versions = sorted(changelog, key=parse_version, reverse=True)
+    return {x: [str(line) for line in changelog[x]] for x in versions if isinstance(changelog[x], list)}
