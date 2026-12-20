@@ -75,7 +75,7 @@ class ModStorage:
                 log.warning('dependency is not available: ' + mod_id)
                 continue
             result.add(mod_id)
-            queue.extend(x.lower() for x in self.get_mod_config(path).get("depends", []))
+            queue.extend(x.lower() for x in self.get_mod_config(path).get("depends") or [])
             if "." in mod_id:
                 queue.append(mod_id.rsplit(".", 1)[0])
         return result - {root_id}

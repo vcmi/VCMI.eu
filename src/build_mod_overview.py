@@ -26,5 +26,7 @@ def create_row(mod):
     ]
 
 def shorten(text):
-    first_part = textwrap.wrap(text, width=DESCRIPTION_LENGTH, break_long_words=False, replace_whitespace=False)[0]
-    return first_part if len(first_part) == len(text) else first_part + " [...]"
+    parts = textwrap.wrap(text, width=DESCRIPTION_LENGTH, break_long_words=False, replace_whitespace=False)
+    if not parts or len(parts[0]) == len(text):
+        return text
+    return parts[0] + " [...]"

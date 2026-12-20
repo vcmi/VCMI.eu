@@ -12,6 +12,7 @@ log = logging.getLogger('VCMI')
 # Text files of Heroes III used by tests of VCMI. Sufficient for loading of game configuration
 H3_DATA_URL = "https://github.com/vcmi-mods/vcmi-test-data/releases/download/v2.0/heroes3.7z"
 CONTENT_TYPES = ["creatures", "spells", "artifacts", "heroes", "factions"]
+TIMEOUT_SECONDS = 120
 
 class VcmiServer:
     """Runs vcmiserver with its own data directory to export configuration of mods"""
@@ -29,6 +30,7 @@ class VcmiServer:
 
         os.makedirs(os.path.dirname(self.__settings_path))
         self.__install_h3_data(os.path.join(directory, "data/vcmi"))
+        self.__check_export()
 
     def __install_h3_data(self, data_path):
         os.makedirs(data_path)
@@ -36,6 +38,16 @@ class VcmiServer:
         with open(archive, "wb") as file:
             file.write(download(H3_DATA_URL))
         subprocess.run(["7z", "x", "-y", "-o" + data_path, archive], check=True, stdout=subprocess.DEVNULL)
+
+    def __check_export(self):
+        """Detects incompatible versions of VCMI before any mod is processed"""
+        self.__install_mods({})
+        self.__write_preset([], [])
+        self.__run()
+        for content_type in CONTENT_TYPES:
+            directory = os.path.join(self.__export_path, content_type)
+            if not os.path.isdir(directory) or not any(x.startswith(f"core_{content_type}.") for x in os.listdir(directory)):
+                raise RuntimeError("vcmiserver did not export " + content_type)
 
     def export(self, root_id, root_paths, dependencies):
         """Returns configuration of all active mods: result[mod ID][content type][object name]
@@ -49,7 +61,7 @@ class VcmiServer:
 
         # server removes mods that can not be loaded from the preset and does not report an error
         if root_id not in self.__read_active_mods():
-            log.error('mod was not loaded by VCMI, probably due to missing dependencies: ' + root_id)
+            raise RuntimeError("mod was not loaded by VCMI, probably due to missing dependencies: " + root_id)
 
         return self.__load_export()
 
@@ -76,7 +88,15 @@ class VcmiServer:
     def __run(self):
         shutil.rmtree(self.__export_path, ignore_errors=True)
         env = os.environ | {f"XDG_{x.upper()}_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}
-        subprocess.run([self.__executable, "--export-config"], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        log_path = os.path.join(self.__directory, "server.log")
+        try:
+            with open(log_path, "wb") as file:
+                # versions without this option ignore it and wait for players until timeout
+                subprocess.run([self.__executable, "--export-config"], check=True, env=env, stdout=file, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS)
+        except subprocess.SubprocessError:
+            with open(log_path, encoding="utf-8", errors="replace") as file:
+                log.error('vcmiserver failed, end of its log:\n' + "".join(file.readlines()[-20:]))
+            raise
 
     def __load_export(self):
         result = {}

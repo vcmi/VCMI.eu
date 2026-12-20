@@ -1,18 +1,34 @@
+import http.client
+import logging
 import re
+import time
+import urllib.error
 import urllib.request
 
 import json5
 import requests
 
+log = logging.getLogger('VCMI')
+
 def get_mod_description(mod):
     # mods with external description.md have it stored as description in English
-    return mod.get("english", {}).get("description") or mod.get("description", "")
+    return (mod.get("english") or {}).get("description") or mod.get("description") or ""
 
 def load_vcmi_json(data):
     return json5.loads(data.decode("utf-8-sig"))
 
-def download(url):
-    return urllib.request.urlopen(url.replace(" ", "%20")).read()
+def download(url, attempts=4, timeout=60):
+    url = url.replace(" ", "%20")
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as response:
+                return response.read()
+        except (OSError, http.client.HTTPException) as e:
+            is_permanent = isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429
+            if is_permanent or attempt == attempts:
+                raise
+            log.warning(f'download of {url} failed, attempt {attempt}: {e}')
+            time.sleep(5 * attempt)
 
 def url_ok(url, timeout=5):
     try:

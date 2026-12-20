@@ -12,6 +12,7 @@ from mod_media import ModMedia, to_html
 log = logging.getLogger('VCMI')
 
 def build_mod_page(mod_id, mod, storage, server):
+    """Returns false if the page is missing or incomplete"""
     try:
         directory = f'docs/Mod Repository/{mod["modType"]}'
         os.makedirs(directory, exist_ok=True)
@@ -19,10 +20,12 @@ def build_mod_page(mod_id, mod, storage, server):
 
         add_mod_info(md, mod)
         add_screenshots(md, mod)
-        add_submods(md, mod_id, storage, server)
+        is_complete = try_add_submods(md, mod_id, storage, server)
         md.create_md_file()
+        return is_complete
     except Exception:
         log.exception('failed to build page of ' + mod_id)
+        return False
 
 def add_mod_info(md, mod):
     md.new_header(level=1, title=mod["name"])
@@ -34,7 +37,8 @@ def add_mod_info(md, mod):
     md.new_line(mod["version"])
     if "author" in mod:
         md.new_header(level=2, title="Author")
-        md.new_line(strip_tags(mod["author"]))
+        authors = mod["author"] if isinstance(mod["author"], list) else [mod["author"]]
+        md.new_line(strip_tags(", ".join(authors)))
     if "contact" in mod:
         md.new_header(level=2, title="Contact")
         md.new_line(strip_tags(mod["contact"]))
@@ -52,17 +56,29 @@ def add_screenshots(md, mod):
             md.new_paragraph(Html.image(path=screenshot, size='100'))
     md.write('</p>')
 
-def add_submods(md, mod_id, storage, server):
+def try_add_submods(md, mod_id, storage, server):
+    """Returns false on failure. Page without submods is still useful, and is linked from the overview"""
     md.new_header(level=2, title="Submods")
+    try:
+        return add_submods(md, mod_id, storage, server)
+    except Exception:
+        log.exception('failed to add submods of ' + mod_id)
+        return False
+
+def add_submods(md, mod_id, storage, server):
     dependencies = storage.get_dependencies(mod_id)
     root_ids = [mod_id] + sorted({x.split(".")[0] for x in dependencies} - {mod_id})
     config = server.export(mod_id, {x: storage.get_path(x) for x in root_ids}, dependencies)
     media = ModMedia({k: v for x in root_ids for k, v in storage.get_mods(x).items()})
 
+    is_complete = True
     for submod_id, path in storage.get_mods(mod_id).items():
         log.info('create tables for ' + submod_id)
         md.new_header(level=3, title=storage.get_mod_config(path)["name"])
-        SubmodSection(md, submod_id, config.get(submod_id, {}), media).add_content()
+        section = SubmodSection(md, submod_id, config.get(submod_id, {}), media)
+        section.add_content()
+        is_complete = is_complete and not section.has_errors
+    return is_complete
 
 class SubmodSection:
     """Adds game objects of a single submod to the page"""
@@ -72,25 +88,27 @@ class SubmodSection:
         self.__mod_id = mod_id
         self.__config = config
         self.__media = media
+        self.has_errors = False
 
     def add_content(self):
-        factions = self.__get_objects("factions")
         self.__add_table("Creatures", ["Name", "Image", "Anim", "Level", "Attack", "Defense", "Damage", "Speed", "HitPoints", "Growth", "AiValue"],
-            [self.__create_creature_row(x) for x in self.__get_objects("creatures") if "name" in x])
-        for faction in factions:
-            self.__add_town_screen(faction.get("town", {}))
-        for faction in factions:
-            if "puzzleMap" in faction:
-                self.__add_puzzle_map(faction["puzzleMap"])
-        self.__add_table("Spells", ["Name", "Description", "Schools", "Image"],
-            [self.__create_spell_row(x) for x in self.__get_objects("spells") if "name" in x and "iconBook" in x.get("graphics", {})])
-        self.__add_table("Artifacts", ["Name", "Description", "Slot", "Image"],
-            [self.__create_artifact_row(x) for x in self.__get_objects("artifacts") if "text" in x and "slot" in x and "image" in x.get("graphics", {})])
-        self.__add_table("Heroes", ["Name", "Biography", "Gender", "Image", "Specialty"],
-            [self.__create_hero_row(x) for x in self.__get_objects("heroes") if "texts" in x and "large" in x.get("images", {})])
+            self.__process_objects("creatures", self.__create_creature_row))
+        self.__process_objects("factions", self.__add_town_screen)
+        self.__process_objects("factions", self.__add_puzzle_map)
+        self.__add_table("Spells", ["Name", "Description", "Schools", "Image"], self.__process_objects("spells", self.__create_spell_row))
+        self.__add_table("Artifacts", ["Name", "Description", "Slot", "Image"], self.__process_objects("artifacts", self.__create_artifact_row))
+        self.__add_table("Heroes", ["Name", "Biography", "Gender", "Image", "Specialty"], self.__process_objects("heroes", self.__create_hero_row))
 
-    def __get_objects(self, content_type):
-        return self.__config.get(content_type, {}).values()
+    def __process_objects(self, content_type, function):
+        """Returns results of function for all objects, except None. Objects with unexpected configuration are skipped"""
+        results = []
+        for name, config in self.__config.get(content_type, {}).items():
+            try:
+                results.append(function(config))
+            except Exception:
+                log.exception(f'failed to process {content_type} {self.__mod_id}:{name}')
+                self.has_errors = True
+        return [x for x in results if x is not None]
 
     def __add_table(self, title, header, rows):
         if rows:
@@ -101,6 +119,8 @@ class SubmodSection:
         return Html.image(path=self.__media.get_image_html(self.__mod_id, path), size='50')
 
     def __create_creature_row(self, creature):
+        if "name" not in creature:
+            return None
         graphics = creature["graphics"]
         damage = creature.get("damage")
         return [
@@ -118,6 +138,8 @@ class SubmodSection:
         ]
 
     def __create_spell_row(self, spell):
+        if "name" not in spell or "iconBook" not in spell.get("graphics", {}):
+            return None
         levels = spell.get("levels", {})
         descriptions = [levels[x]["description"] for x in ["none", "basic"] if "description" in levels.get(x, {})]
         return [
@@ -128,6 +150,8 @@ class SubmodSection:
         ]
 
     def __create_artifact_row(self, artifact):
+        if "text" not in artifact or "slot" not in artifact or "image" not in artifact.get("graphics", {}):
+            return None
         slots = artifact["slot"] if isinstance(artifact["slot"], list) else [artifact["slot"]]
         return [
             format_table_cell(artifact["text"]["name"]),
@@ -137,6 +161,8 @@ class SubmodSection:
         ]
 
     def __create_hero_row(self, hero):
+        if "texts" not in hero or "large" not in hero.get("images", {}):
+            return None
         texts = hero["texts"]
         return [
             format_table_cell(texts["name"]),
@@ -146,13 +172,17 @@ class SubmodSection:
             texts["specialty"]["name"]
         ]
 
-    def __add_town_screen(self, town):
+    def __add_town_screen(self, faction):
+        town = faction.get("town", {})
         if "structures" not in town or "townBackground" not in town:
             return
         structures = sorted((x for x in town["structures"].values() if x), key=lambda x: x.get("z", 0))
         self.__add_composed_image("Townscreen", [(town["townBackground"], 0, 0)] + [(x["animation"], x["x"], x["y"]) for x in structures])
 
-    def __add_puzzle_map(self, puzzle_map):
+    def __add_puzzle_map(self, faction):
+        if "puzzleMap" not in faction:
+            return
+        puzzle_map = faction["puzzleMap"]
         self.__add_composed_image("Puzzlemap", [(f'{puzzle_map["prefix"]}{i:02}', x["x"], x["y"]) for i, x in enumerate(puzzle_map["pieces"])])
 
     def __add_composed_image(self, title, parts):
