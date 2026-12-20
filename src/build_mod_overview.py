@@ -1,24 +1,22 @@
 import os
-import urllib.request
 from mdutils.mdutils import MdUtils
 from mdutils.tools import Html
 from mdutils.tools.Link import Inline
 import re
 import textwrap
 
-from helper import load_vcmi_json
+from helper import get_mod_description
 
-def build_mod_overview(mod_repo, cb):
+def build_mod_overview(mods, cb):
     os.makedirs("docs/Mod Repository", exist_ok=True)
     mdModOverview = MdUtils(file_name='docs/Mod Repository/Overview', title='Overview')
     mdModOverviewTable = ["Mod", "Type", "Description", "Version", "Translations"]
-    for key, value in mod_repo.items():
-        mod = load_vcmi_json(urllib.request.urlopen(value["mod"].replace(" ", "%20")).read().decode())
-
+    for mod_id, mod in mods.items():
         translations = [k for k, v in mod.items() if isinstance(v, dict) and "translations" in v]
 
-        if "description" in mod:
-            description = mod["description"].replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n").replace("<p", "\n<p")
+        description = get_mod_description(mod)
+        if description:
+            description = description.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n").replace("<p", "\n<p")
         else:
             description = "(no description provided)"
         description = re.sub(r"<[^>]*>", "", description)
@@ -38,6 +36,6 @@ def build_mod_overview(mod_repo, cb):
             ", ".join(translations)
         ])
 
-        cb(value, mod)
+        cb(mod_id, mod)
     mdModOverview.new_table(columns=5, rows=int(len(mdModOverviewTable)/5), text=mdModOverviewTable, text_align='center')
     mdModOverview.create_md_file()
