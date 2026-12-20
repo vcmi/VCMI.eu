@@ -1289,3 +1289,255 @@
 @keyframes mod-highlight {
     from { box-shadow: 0 0 0 2px var(--gold), 0 0 40px rgb(238 199 111 / .45); }
 }
+
+/* Dependencies between mods */
+
+.mod-graph__toolbar {
+    margin-bottom: 18px;
+}
+
+.mod-graph__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 15px;
+}
+
+.mod-graph__legend label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.mod-graph__legend input,
+.mod-graph__unrelated input {
+    accent-color: var(--gold);
+}
+
+.mod-graph__unrelated {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.mod-graph__svg .is-hidden {
+    display: none;
+}
+
+.mod-graph__legend svg {
+    width: 40px;
+    height: 10px;
+}
+
+.mod-graph__canvas {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgb(0 0 0 / .18);
+}
+
+.mod-graph__svg {
+    display: block;
+    width: 100%;
+    min-width: min(var(--graph-width, 900px), 1100px);
+    height: auto;
+    font-family: var(--md-text-font-family);
+    font-size: 14px;
+}
+
+.mod-graph__link {
+    fill: none;
+    stroke-width: 1.6;
+    transition: opacity .15s;
+}
+
+.mod-graph__link--requires {
+    stroke: var(--gold);
+}
+
+.mod-graph__link--optional {
+    stroke: #b9a98c;
+    stroke-dasharray: 6 4;
+}
+
+.mod-graph__link--conflicts {
+    stroke: #e0645a;
+    stroke-dasharray: 2 4;
+    stroke-linecap: round;
+}
+
+.mod-graph__legend line {
+    stroke-width: 2.5;
+}
+
+.mod-graph__arrow--requires {
+    fill: var(--gold);
+}
+
+.mod-graph__arrow--optional {
+    fill: #b9a98c;
+}
+
+.mod-graph__node {
+    outline: none;
+    transition: opacity .15s;
+}
+
+.mod-graph__node--link {
+    cursor: pointer;
+}
+
+.mod-graph__node circle {
+    fill: var(--leather);
+    stroke: var(--parchment);
+    stroke-width: 1.5;
+}
+
+.mod-graph__node--required circle {
+    fill: var(--gold);
+    stroke: #2a1506;
+}
+
+.mod-graph__node--missing circle {
+    fill: none;
+    stroke: var(--muted);
+    stroke-dasharray: 3 3;
+}
+
+.mod-graph__node text {
+    fill: var(--parchment);
+    paint-order: stroke;
+    stroke: #1b100b;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.mod-graph__node--missing text {
+    fill: var(--muted);
+}
+
+.mod-graph__node:focus-visible circle {
+    stroke: var(--gold);
+    stroke-width: 4;
+}
+
+.mod-graph__svg--focus .mod-graph__node:not(.is-related),
+.mod-graph__svg--focus .mod-graph__link:not(.is-related),
+.mod-graph__svg--search .mod-graph__node:not(.is-match) {
+    opacity: .15;
+}
+
+.mod-graph__svg--search .mod-graph__node.is-match text {
+    fill: var(--gold);
+    font-weight: 700;
+}
+
+.mods .mod-graph__info {
+    max-width: none;
+    min-height: 1.6em;
+    margin: 0 0 10px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 15px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mod-graph__info strong {
+    color: var(--parchment);
+}
+
+.mod-graph__ranking span,
+.mod-graph__parts,
+.mod-graph__missing {
+    color: var(--muted);
+}
+
+.mod-graph__parts {
+    font-size: .85em;
+}
+
+.mod-relations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 16px;
+}
+
+.mod-relations__card {
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+.mods .mod-relations__card h3 {
+    margin: 0 0 10px;
+    font-family: var(--title-font);
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.mod-relations__card h3 a {
+    color: var(--parchment);
+}
+
+.mod-relations__card h3 a:hover {
+    color: var(--gold);
+}
+
+.mod-relations__group {
+    margin-top: 10px;
+    padding-left: 12px;
+    border-left: 3px solid var(--gold);
+}
+
+.mod-relations__group--optional {
+    border-left-style: dashed;
+    border-left-color: #b9a98c;
+}
+
+.mod-relations__group--conflicts {
+    border-left-style: dotted;
+    border-left-color: #e0645a;
+}
+
+.mod-relations__label {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.mods .mod-relations__group ul {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.mods .mod-relations__group li {
+    margin: 2px 0;
+}
+
+.mod-relations__group details {
+    display: inline;
+}
+
+.mod-relations__group summary {
+    display: inline;
+    color: var(--muted);
+    font-size: .85em;
+    cursor: pointer;
+}
+
+.mod-relations__group summary:hover {
+    color: var(--parchment);
+}
+
+.mod-relations__group details[open] .mod-graph__parts {
+    display: block;
+}

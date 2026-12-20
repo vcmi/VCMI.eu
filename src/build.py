@@ -7,6 +7,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 from build_extract_main_repo import build_extract_main_repo
+from build_mod_graph import build_mod_graph
 from build_mod_overview import build_mod_overview
 from build_mod_page import build_mod_page
 from helper import download, load_vcmi_json
@@ -100,6 +101,7 @@ def main(selected_ids):
     images = ImageStore(os.path.join(CACHE_PATH, "images"), "docs")
     pages = build_mod_pages(mods, mod_repo, images)
     build_mod_overview(mods, pages, images)
+    build_mod_graph(mod_repo, pages)
     if not selected_ids:
         images.remove_unpublished()
     write_mod_index(mods)
