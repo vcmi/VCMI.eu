@@ -15,3 +15,13 @@ mkdocs serve
 
 - To build pages of only some mods, pass their IDs: `python3 src/build.py neutral-heroes moon-artifacts`
 - To use an executable that is not in `PATH`, set `VCMI_SERVER` to its path
+
+# How to update the shield on the home page
+
+The 3D model and its fallback image are created from a Blender file (requires Blender 5.0 or newer):
+
+```sh
+blender -b --factory-startup vcmi-shield-v3.blend -P tools/build_shield.py -- output
+mv output/shield.glb static/assets/
+mv output/shield.webp static/img/main/
+```
