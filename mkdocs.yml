@@ -15,7 +15,8 @@ plugins:
         as_creation: date
       categories:
         - categories
-  - macros
+  - macros:
+      render_by_default: false # pages of VCMI and mods may contain text that looks like macro
 #  - optimize
 theme:
   name: material
