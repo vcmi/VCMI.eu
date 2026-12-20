@@ -1,8 +1,6 @@
 """Page with the dependencies between all mods"""
 import json
 
-from markupsafe import Markup
-
 from mod_description import get_page
 from templating import write_page
 
@@ -50,9 +48,11 @@ def build_mod_graph(mod_repo, pages):
             required[link["t"]] = required.get(link["t"], 0) + 1
     most_required = [(nodes[k], v) for k, v in sorted(required.items(), key=lambda x: -x[1])[:5]]
 
-    data = Markup(json.dumps({"nodes": nodes, "links": links}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
+    # an attribute, since instant navigation of the theme runs every script element of a page, also JSON
+    data = json.dumps({"nodes": nodes, "links": links}, ensure_ascii=False, separators=(",", ":"))
     description = "How mods for VCMI depend on each other: which mods require other mods, can use them or conflict with them"
-    write_page("docs/Mod Repository/Dependencies.md", "graph.md.jinja", "Dependencies of mods", description, {
+    # the navigation sorts files by name, and the tab of the mod repository opens the first one, Overview.md
+    write_page("docs/Mod Repository/dependencies.md", "graph.md.jinja", "Dependencies of mods", description, {
         "template": "mod-graph.html",
         "hide": ["navigation", "toc"],
         "count": len(rows)

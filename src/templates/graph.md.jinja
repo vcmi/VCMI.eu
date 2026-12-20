@@ -1,6 +1,6 @@
 {% macro mod_link(mod) %}{% if mod.url %}<a href="../{{ mod.url | urlencode }}">{{ mod.name }}</a>{% else %}<span class="mod-graph__missing">{{ mod.name }}</span>{% endif %}{% endmacro %}
 {% filter compact %}
-<div class="mod-graph">
+<div class="mod-graph" data-graph="{{ data }}">
   <div class="mod-graph__toolbar mods-filter">
     <label class="mods-search">{{ icon("material/magnify") }}<input type="search" placeholder="Find a mod" aria-label="Find a mod in the graph" autocomplete="off"></label>
     <div class="mod-graph__legend" role="group" aria-label="Shown relations">
@@ -15,7 +15,6 @@
     <svg class="mod-graph__svg" role="img" aria-label="Graph of the dependencies between mods. All relations are listed below."></svg>
   </div>
 </div>
-<script type="application/json" id="mod-graph-data">{{ data }}</script>
 {% endfilter %}
 
 ## Most required mods

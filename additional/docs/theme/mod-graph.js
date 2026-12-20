@@ -5,7 +5,7 @@
     const root = document.querySelector(".mod-graph");
     if (!root)
         return;
-    const { nodes, links } = JSON.parse(document.getElementById("mod-graph-data").textContent);
+    const { nodes, links } = JSON.parse(root.dataset.graph);
     const allNodes = nodes;
     const svg = root.querySelector(".mod-graph__svg");
     const info = root.querySelector(".mod-graph__info");
