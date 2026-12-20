@@ -63,7 +63,7 @@ class ModStorage:
             return load_vcmi_json(file.read())
 
     def get_dependencies(self, root_id):
-        """Returns IDs of all direct and indirect dependencies of a mod"""
+        """Returns IDs of all available direct and indirect dependencies of a mod"""
         result = set()
         queue = [root_id]
         while queue:
@@ -71,10 +71,12 @@ class ModStorage:
             root = mod_id.split(".")[0]
             if root not in self.__mod_repo:
                 log.warning('dependency is not in mod repository: ' + mod_id)
+                result.discard(mod_id)
                 continue
             path = self.get_mods(root).get(mod_id)
             if path is None:
                 log.warning('dependency does not exist: ' + mod_id)
+                result.discard(mod_id)
                 continue
             required = {x.lower() for x in self.get_mod_config(path).get("depends", [])}
             if "." in mod_id:
