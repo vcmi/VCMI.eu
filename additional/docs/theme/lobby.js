@@ -325,6 +325,8 @@
             page.querySelector(".home-stats").hidden = true;
             status.textContent = "The lobby does not respond at the moment. Please try again later.";
             return;
+        } finally {
+            status.classList.remove("lobby-status--loading");
         }
         revealOnScroll(page.querySelectorAll(".lobby-section + .lobby-section > *"));
         new ResizeObserver(drawHours).observe(find("hours"));

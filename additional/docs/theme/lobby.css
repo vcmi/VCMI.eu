@@ -76,6 +76,11 @@
     font-size: 15px;
 }
 
+/* keeps the footer out of view until the data is shown */
+.lobby .lobby-status--loading {
+    min-height: 100vh;
+}
+
 .lobby .lobby-status--no-script {
     display: none;
 }

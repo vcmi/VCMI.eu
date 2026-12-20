@@ -181,8 +181,10 @@
     margin-top: 28px;
 }
 
-.changelog-search[hidden] {
-    display: none;
+@media (scripting: none) {
+    .changelog-search {
+        display: none;
+    }
 }
 
 .changelog-search input {

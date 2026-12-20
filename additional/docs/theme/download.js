@@ -92,7 +92,6 @@
             const { version, date, sizes } = await loadRelease();
             const element = page.querySelector(".download-release");
             element.textContent = `Version ${version}, released on ${new Date(date).toLocaleDateString("en", { dateStyle: "long" })}`;
-            element.hidden = false;
             for (const link of page.querySelectorAll(".download-files [data-file]")) {
                 const size = sizes[link.dataset.file];
                 if (!size)

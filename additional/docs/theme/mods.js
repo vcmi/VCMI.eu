@@ -70,7 +70,6 @@
         update();
     });
 
-    page.querySelector(".mods-filter").hidden = false;
     if (sort.value !== "stars")
         list.append(...cards.sort(compare));
     update();

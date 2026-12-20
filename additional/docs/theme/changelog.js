@@ -72,6 +72,5 @@
         });
     }
     input.addEventListener("input", search);
-    page.querySelector(".changelog-search").hidden = false;
     openTarget();
 })();

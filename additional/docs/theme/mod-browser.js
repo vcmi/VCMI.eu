@@ -294,7 +294,6 @@
 
     for (const tab of tabs.querySelectorAll("[data-tab]"))
         tab.addEventListener("click", () => show(tab.dataset.tab));
-    tabs.hidden = false;
     const initial = parameters.get("tab");
     if (initial && TYPES[initial] && tabs.querySelector(`[data-tab="${initial}"]`))
         show(initial);

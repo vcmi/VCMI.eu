@@ -682,8 +682,11 @@
     scrollbar-width: none;
 }
 
-.mods-tabs[hidden] {
-    display: none;
+@media (scripting: none) {
+    .mods-tabs,
+    .mods-filter {
+        display: none !important;
+    }
 }
 
 .mods-tabs button {
