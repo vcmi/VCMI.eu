@@ -376,3 +376,50 @@ body {
     background: linear-gradient(170deg, #fbe6a4, #e0a64c);
     color: #2a1506;
 }
+
+/* Version of the documentation. The navigation tab of the development version is only shown on its pages */
+
+.md-tabs__item:last-child:not(.md-tabs__item--active),
+.md-nav--primary > .md-nav__list > .md-nav__item:last-child:not(.md-nav__item--active) {
+    display: none;
+}
+
+.docs-version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin: 0 0 1.2rem;
+}
+
+.docs-version__switch {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+}
+
+.docs-version__switch a {
+    padding: 4px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: .68rem;
+    line-height: 1.4;
+}
+
+.docs-version__switch a:hover {
+    color: var(--parchment);
+}
+
+.docs-version__switch a[aria-current] {
+    background: var(--leather);
+    color: var(--parchment);
+    pointer-events: none;
+}
+
+.docs-version p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .68rem;
+}

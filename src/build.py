@@ -16,8 +16,9 @@ from mod_images import ImageStore
 from mod_storage import ModStorage
 from vcmi_server import VcmiServer
 
-VCMI_URL = "https://github.com/vcmi/vcmi/archive/refs/heads/develop.zip"
-SETTINGS_SCHEMA_URL = "https://raw.githubusercontent.com/vcmi/vcmi/develop/config/schemas/settings.json"
+# branch of VCMI that provides the changelog and the mod repository. vcmiserver must be built from the same branch
+VCMI_BRANCH = os.environ.get("VCMI_BRANCH", "master")
+SETTINGS_SCHEMA_URL = f"https://raw.githubusercontent.com/vcmi/vcmi/{VCMI_BRANCH}/config/schemas/settings.json"
 
 # the build fails if more mods have missing or incomplete pages, to not replace a working website due to incompatible changes in VCMI
 MAX_FAILED_MODS_SHARE = 0.1
@@ -84,7 +85,7 @@ def main(selected_ids):
         format='[%(asctime)s] {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
         handlers=[logging.StreamHandler(stream=sys.stdout)]
     )
-    log.info('started')
+    log.info(f'started, VCMI branch {VCMI_BRANCH}')
     shutil.rmtree("docs", ignore_errors=True)
 
     log.info('Download mod repo')
@@ -94,7 +95,7 @@ def main(selected_ids):
     mod_repo = {k: v for k, v in mod_repo.items() if v is not None}
 
     log.info('Create main page')
-    build_extract_main_repo(download(VCMI_URL))
+    build_extract_main_repo(VCMI_BRANCH)
     log.info('Create mod pages')
     images = ImageStore(os.path.join(CACHE_PATH, "images"), "docs")
     pages = build_mod_pages(mods, mod_repo, images)

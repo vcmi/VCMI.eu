@@ -38,7 +38,7 @@ theme:
     primary: red
     accent: red
   custom_dir: overrides
-edit_uri: edit/develop/docs/
+edit_uri: edit/master/docs/
 nav:
   - Home: index.md
   - Lobby: lobby.md
@@ -51,6 +51,12 @@ nav:
   - Modders: modders
   - Translators: translators
   - Developers: developers
+  # documentation of the develop branch, which is selected on pages of the documentation. Has to be last, its tab is hidden
+  - Development docs:
+    - Players: develop/players
+    - Modders: develop/modders
+    - Translators: develop/translators
+    - Developers: develop/developers
 extra:
   api_url: "https://api.vcmi.eu"
   api_endpoint_stats: "/api/v1/stats"

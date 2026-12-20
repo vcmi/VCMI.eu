@@ -16,6 +16,7 @@ mkdocs serve
 - To build pages of only some mods, pass their IDs: `python3 src/build.py neutral-heroes moon-artifacts`
 - Content of mods is cached in `.cache/mods` until their archive changes. Remove this directory to read all mods again
 - To use an executable that is not in `PATH`, set `VCMI_SERVER` to its path
+- The changelog and the mod repository are taken from the `master` branch of VCMI. To use another branch, e.g. for testing, set `VCMI_BRANCH=develop`. `vcmiserver` has to be built from the same branch. The documentation is always built for `master` and, under `/develop/`, for `develop`
 
 # How to update the shield on the home page
 
