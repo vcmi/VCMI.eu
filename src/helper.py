@@ -42,8 +42,3 @@ def download(url, attempts=4, timeout=60):
 
 def strip_tags(text):
     return re.sub(r"<[^>]*>", "", text)
-
-def html_to_text(text):
-    """Removes HTML tags, but keeps line breaks and paragraphs"""
-    text = re.sub(r"<br ?/?>", "\n", text)
-    return strip_tags(text.replace("<p", "\n<p"))

@@ -2,12 +2,14 @@ import hashlib
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from importlib import metadata
 
 from helper import get_fingerprint
 
 SOURCE_PATH = os.path.dirname(__file__)
 # changes in these files may lead to different data
-RELEVANT_FILES = ["mod_content.py", "mod_images.py", "mod_media.py", "mod_storage.py", "vcmi_server.py", "../requirements.txt"]
+RELEVANT_FILES = ["mod_content.py", "mod_images.py", "mod_media.py", "mod_storage.py", "vcmi_server.py"]
+RELEVANT_PACKAGES = ["homm3data", "json5", "numpy", "pillow"]
 
 class ModCache:
     """Stores data that was extracted from files of mods, so that unchanged mods do not have to be downloaded again"""
@@ -22,6 +24,8 @@ class ModCache:
         for filename in RELEVANT_FILES:
             with open(os.path.join(SOURCE_PATH, filename), "rb") as file:
                 version.update(file.read())
+        for package in RELEVANT_PACKAGES:
+            version.update(metadata.version(package).encode())
         self.__version = version.hexdigest()
 
         # changes whenever a commit or new release changes the archive of a mod

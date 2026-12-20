@@ -85,7 +85,11 @@
 {% endfilter %}
 {% endmacro %}
 
+{% filter compact %}
+<div class="mod-description">
 {{ text | safe }}
+</div>
+{% endfilter %}
 
 {% if screenshots %}
 {{ heading("Screenshots", 2) }}

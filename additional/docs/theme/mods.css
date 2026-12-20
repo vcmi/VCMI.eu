@@ -249,6 +249,26 @@
 
 /* Content of a mod */
 
+.md-typeset .mod-description :is(h3, h4):first-child {
+    margin-top: 0;
+}
+
+.md-typeset .mod-description h3 {
+    margin: 1.5rem 0 .5rem;
+}
+
+.md-typeset .mod-description h4 {
+    margin: 1.2rem 0 .4rem;
+}
+
+.md-typeset .mod-description li > p {
+    margin: 0;
+}
+
+.md-typeset .mod-description a {
+    overflow-wrap: anywhere;
+}
+
 .mod-details {
     display: block;
     color: var(--muted);
