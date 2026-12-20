@@ -835,6 +835,173 @@
     line-height: 1.5;
 }
 
+/* Comparison of creatures and towns */
+
+.browser__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.browser-compare {
+    margin: -6px 0 28px;
+    padding: 18px 20px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+.browser-compare__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+}
+
+.mods .browser-compare h2 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.mods .browser-compare > p {
+    margin: 2px 0 12px;
+}
+
+.browser-compare__clear,
+.browser-compare-toggle {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--parchment);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.browser-compare__clear:hover,
+.browser-compare-toggle:hover:not(:disabled) {
+    border-color: var(--gold);
+}
+
+.browser-compare-toggle[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: #2a1506;
+}
+
+.browser-compare-toggle:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.browser-compare__table {
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.browser-compare__table :is(th, td) {
+    min-width: 150px;
+    padding: 7px 14px;
+    border-bottom: 1px solid rgb(238 199 111 / .1);
+    text-align: left;
+    vertical-align: top;
+}
+
+.browser-compare__table thead th {
+    position: relative;
+    min-width: 190px;
+    padding-right: 34px;
+    font-weight: 400;
+}
+
+.browser-compare__table tbody th {
+    min-width: 90px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.browser-compare__table td.is-best {
+    background: rgb(238 199 111 / .14);
+    color: var(--gold);
+    font-weight: 700;
+}
+
+.browser-compare__table td.is-best .browser__details {
+    color: var(--gold);
+}
+
+.browser-compare__name {
+    display: block;
+    margin-top: 4px;
+    color: var(--parchment);
+    font-weight: 500;
+}
+
+.browser-compare__image {
+    display: block;
+    width: 180px;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.browser-compare__remove {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.browser-compare__remove:hover {
+    color: var(--parchment);
+    background: rgb(243 231 207 / .1);
+}
+
+.browser-compare__units {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 400;
+}
+
+.browser-table__select {
+    width: 1px;
+}
+
+.browser-table__select input {
+    accent-color: var(--gold);
+    cursor: pointer;
+}
+
+.browser-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 18px 16px;
+}
+
+.browser-card__footer .browser__mod {
+    padding: 0;
+}
+
+.browser-lineup__town .browser-compare-toggle {
+    margin-top: 10px;
+}
+
 /* Lineups of towns */
 
 .browser-views.mods-types {
@@ -1058,7 +1225,7 @@
     white-space: nowrap;
 }
 
-.browser-table :is(th, td):is(:first-child, :nth-child(2), :last-child) {
+.browser-table :is(th, td):is(:first-child, :nth-child(2), :nth-child(3), :last-child) {
     text-align: left;
 }
 

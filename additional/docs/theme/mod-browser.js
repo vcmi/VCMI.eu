@@ -1,6 +1,7 @@
 /* Tabs of the overview of mods with towns, creatures, heroes, artifacts and spells of all mods. Data is created by src/build_mod_browser.py */
 (function () {
     const PAGE_SIZE = 100;
+    const MAX_COMPARED = 4;
     const page = document.querySelector(".mods");
     const tabs = page.querySelector(".mods-tabs");
     const panel = page.querySelector(".browser");
@@ -13,8 +14,8 @@
     // filters: field name and label. Values of the filters are taken from the data
     const TYPES = {
         updates: { layout: "updates", filters: [["t", "Type"]], sorts: { date: "Date", name: "Name" } },
-        towns: { layout: "cards", views: { cards: "Cards", lineups: "Lineups" }, filters: [["a", "Alignment"]], sorts: { name: "Name", mod: "Mod" } },
-        creatures: { layout: "table", filters: [["l", "Level"], ["t", "Town"]], sorts: { level: "Level", name: "Name", mod: "Mod", ...Object.fromEntries(creatureStats.map(x => [x, x])) } },
+        towns: { layout: "cards", compare: "town", views: { cards: "Cards", lineups: "Lineups" }, filters: [["a", "Alignment"]], sorts: { name: "Name", mod: "Mod" } },
+        creatures: { layout: "table", compare: "creature", filters: [["l", "Level"], ["t", "Town"]], sorts: { level: "Level", name: "Name", mod: "Mod", ...Object.fromEntries(creatureStats.map(x => [x, x])) } },
         heroes: { layout: "cards", filters: [["c", "Class"], ["g", "Gender"]], sorts: { name: "Name", mod: "Mod" } },
         artifacts: { layout: "entries", filters: [["c", "Class"], ["s", "Slot"]], sorts: { name: "Name", mod: "Mod" } },
         spells: { layout: "entries", filters: [["l", "Level"], ["k", "School"]], sorts: { level: "Level", name: "Name", mod: "Mod" } }
@@ -34,7 +35,7 @@
     }
 
     function storeSelection() {
-        const values = state ? { tab: state.type, view: state.view === state.defaultView ? "" : state.view, search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
+        const values = state ? { tab: state.type, view: state.view === state.defaultView ? "" : state.view, compare: state.compare.join(","), search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
         const query = new URLSearchParams(Object.entries(values).filter(x => x[1] !== "" && x[1] !== undefined)).toString();
         // filters of the list of mods are not kept if another tab is selected
         if (state || !location.search.includes("tab="))
@@ -111,13 +112,110 @@
         return link;
     }
 
+    function toggleCompared(item) {
+        const index = state.compare.indexOf(item.u);
+        if (index >= 0)
+            state.compare.splice(index, 1);
+        else if (state.compare.length < MAX_COMPARED)
+            state.compare.push(item.u);
+        render();
+    }
+
+    function createCompareButton(item) {
+        const button = create("button", "browser-compare-toggle", "Compare");
+        button.type = "button";
+        button.ariaPressed = String(state.compare.includes(item.u));
+        button.disabled = !state.compare.includes(item.u) && state.compare.length >= MAX_COMPARED;
+        button.addEventListener("click", () => toggleCompared(item));
+        return button;
+    }
+
+    /** Table with the selected objects side by side. Best values are highlighted */
+    function renderComparison() {
+        const element = state.elements.compare;
+        const items = state.compare.map(u => state.data.items.find(x => x.u === u)).filter(Boolean);
+        element.hidden = !items.length;
+        if (!items.length)
+            return element.replaceChildren();
+        const noun = TYPES[state.type].compare;
+
+        const table = create("table", "browser-compare__table");
+        const head = create("tr");
+        head.append(create("th"));
+        for (const item of items) {
+            const cell = create("th");
+            const remove = create("button", "browser-compare__remove", "×");
+            remove.type = "button";
+            remove.ariaLabel = "Remove " + item.n + " from comparison";
+            remove.addEventListener("click", () => toggleCompared(item));
+            const details = state.type === "towns" ? (item.a ? item.a + " alignment" : "") : item.t;
+            cell.append(remove, createImage(item.i, state.type === "towns" ? "browser-compare__image" : "browser-table__icon"), createObjectLink(item, "browser-compare__name"), create("span", "browser__details", details), createModLink(item));
+            head.append(cell);
+        }
+        table.append(create("thead"), create("tbody"));
+        table.tHead.append(head);
+
+        const addRow = (label, cells, values) => {
+            const row = create("tr");
+            row.append(create("th", "", label));
+            const best = values && new Set(values).size > 1 ? Math.max(...values.filter(Number.isFinite)) : null;
+            cells.forEach((content, i) => {
+                const cell = create("td", values && values[i] === best ? "is-best" : "");
+                cell.append(content);
+                row.append(cell);
+            });
+            table.tBodies[0].append(row);
+        };
+
+        if (state.type === "creatures") {
+            addRow("Level", items.map(x => String(x.l || "–")));
+            for (const stat of creatureStats) {
+                const values = items.map(x => statValue(x, stat));
+                addRow(stat, items.map(x => stat === "Damage" ? (x.s[2] === x.s[3] ? String(x.s[2]) : `${x.s[2]}–${x.s[3]}`) : String(statValue(x, stat))), values);
+            }
+        } else {
+            const levels = [...new Set(items.flatMap(x => x.c.map(([level]) => level)))].sort((a, b) => a - b);
+            for (const level of levels) {
+                const units = items.map(x => x.c.find(([l]) => l === level)?.[1] || []);
+                const values = units.map(x => x.length ? Math.max(...x.map(unit => unit[3])) : -1);
+                addRow("Level " + level, units.map((list, i) => {
+                    const content = create("div", "browser-compare__units");
+                    for (const [name, icon, url] of list) {
+                        const unit = create("a", "browser-lineup__unit");
+                        unit.href = "../" + url;
+                        unit.append(createImage(icon, "browser-lineup__icon"), create("span", "", name));
+                        content.append(unit);
+                    }
+                    if (list.length)
+                        content.append(create("span", "browser__details", "Strongest: AI value " + values[i]));
+                    return content;
+                }), values);
+            }
+        }
+
+        const header = create("div", "browser-compare__header");
+        const clear = create("button", "browser-compare__clear", "Clear comparison");
+        clear.type = "button";
+        clear.addEventListener("click", () => {
+            state.compare = [];
+            render();
+        });
+        header.append(create("h2", "", "Comparison"), clear);
+        const hint = items.length < 2 ? create("p", "browser__details", `Select another ${noun} to compare.`) : create("p", "browser__details", `Best values are highlighted. Up to ${MAX_COMPARED} ${noun}s can be compared.`);
+        const wrapper = create("div", "browser-table__scroll md-typeset__scrollwrap");
+        wrapper.append(table);
+        element.replaceChildren(header, hint, wrapper);
+    }
+
     const RENDER = {
         towns(item) {
             const card = create("article", "browser-card browser-card--town");
             const link = create("a", "browser-card__link");
             link.href = "../" + item.u;
             link.append(createImage(item.i, "browser-card__image"), create("strong", "", item.n), create("span", "browser__details", item.a ? item.a + " alignment" : ""), create("span", "browser__text", item.d));
-            card.append(link, createModLink(item));
+            const footer = create("div", "browser-card__footer");
+            footer.append(createModLink(item), createCompareButton(item));
+            card.append(link, footer);
             return card;
         },
         lineups(item) {
@@ -126,7 +224,7 @@
             const link = create("a", "browser-lineup__name");
             link.href = "../" + item.u;
             link.append(createImage(item.i, "browser-lineup__image"), create("strong", "", item.n));
-            town.append(link, create("span", "browser__details", item.a ? item.a + " alignment" : ""), createModLink(item));
+            town.append(link, create("span", "browser__details", item.a ? item.a + " alignment" : ""), createModLink(item), createCompareButton(item));
             const levels = create("div", "browser-lineup__levels");
             for (const [level, units] of item.c) {
                 const column = create("div", "browser-lineup__level");
@@ -183,12 +281,20 @@
         },
         row(item) {
             const row = create("tr");
+            const select = create("td", "browser-table__select");
+            const checkbox = create("input");
+            checkbox.type = "checkbox";
+            checkbox.ariaLabel = "Compare " + item.n;
+            checkbox.checked = state.compare.includes(item.u);
+            checkbox.disabled = !checkbox.checked && state.compare.length >= MAX_COMPARED;
+            checkbox.addEventListener("change", () => toggleCompared(item));
+            select.append(checkbox);
             const name = create("td", "browser-table__name");
             name.append(createImage(item.i, "browser-table__icon"), createObjectLink(item));
             const cells = [item.t, item.l || "–", item.s[0], item.s[1], item.s[2] === item.s[3] ? item.s[2] : `${item.s[2]}–${item.s[3]}`, item.s[4], item.s[5], item.s[6], item.s[7]];
             const mod = create("td");
             mod.append(createModLink(item));
-            row.append(name, ...cells.map(x => create("td", "", x)), mod);
+            row.append(select, name, ...cells.map(x => create("td", "", x)), mod);
             return row;
         }
     };
@@ -196,6 +302,9 @@
     function createTable() {
         const table = create("table", "browser-table");
         const head = create("tr");
+        const select = create("th");
+        select.append(create("span", "browser__hidden", "Compare"));
+        head.append(select);
         for (const [sort, label] of [["name", "Creature"], [null, "Town"], ["level", "Level"], ...creatureStats.map(x => [x, x]), ["mod", "Mod"]]) {
             const cell = create("th");
             if (!sort) {
@@ -233,6 +342,8 @@
         const layout = state.view || config.layout;
         const results = state.elements.results;
         results.replaceChildren();
+        if (config.compare)
+            renderComparison();
 
         if (layout === "table") {
             const table = createTable();
@@ -318,6 +429,8 @@
             bar.append(views);
         }
 
+        const compare = create("section", "browser-compare");
+        compare.hidden = true;
         const count = create("p", "browser-count");
         count.role = "status";
         const results = create("div");
@@ -327,8 +440,8 @@
             state.limit += PAGE_SIZE;
             render();
         });
-        panel.replaceChildren(bar, count, results, more);
-        state.elements = { count, results, more, sort };
+        panel.replaceChildren(bar, compare, count, results, more);
+        state.elements = { compare, count, results, more, sort };
     }
 
     async function show(type) {
@@ -356,7 +469,8 @@
                 descending: fromAddress && parameters.get("order") ? parameters.get("order") === "desc" : null,
                 search: fromAddress ? parameters.get("search") || "" : "",
                 filters: Object.fromEntries(TYPES[type].filters.map(([field]) => [field, fromAddress ? parameters.get(field) || "" : ""])),
-                limit: PAGE_SIZE
+                limit: PAGE_SIZE,
+                compare: fromAddress ? (parameters.get("compare") || "").split(",").filter(u => data.items.some(x => x.u === u)).slice(0, MAX_COMPARED) : []
             };
             createControls();
             render();

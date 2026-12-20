@@ -47,7 +47,7 @@ def build_mod_browser(mods, pages, images):
     def lineup(mod_index, town):
         """Creatures of each level, from base to upgrades"""
         levels = lineups.get((mod_index, town.split(":")[-1]), {})
-        return [[level, [[x["name"], icon(x["icon"]), url(mod_index, x)] for x in sorted(levels[level], key=lambda x: x["ai_value"])]] for level in sorted(levels)]
+        return [[level, [[x["name"], icon(x["icon"]), url(mod_index, x), x["ai_value"]] for x in sorted(levels[level], key=lambda x: x["ai_value"])]] for level in sorted(levels)]
 
     convert = {
         "towns": lambda m, x: {"n": x["name"], "i": town_thumbnail(x), "a": x.get("alignment") or "", "d": shorten(x["description"]), "c": lineup(m, x["id"])},
