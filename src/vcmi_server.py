@@ -20,7 +20,8 @@ class VcmiServer:
     def __init__(self, directory):
         self.__directory = directory
         self.__mods_path = os.path.join(directory, "data/vcmi/Mods")
-        self.__settings_path = os.path.join(directory, "config/vcmi/modSettings.json")
+        self.__config_path = os.path.join(directory, "config/vcmi")
+        self.__preset_path = os.path.join(self.__config_path, "modSettings.json")
         self.__export_path = os.path.join(directory, "cache/vcmi/extracted/configuration")
 
         # games are not in PATH of all users
@@ -28,7 +29,7 @@ class VcmiServer:
         if self.__executable is None:
             raise FileNotFoundError("vcmiserver not found. Install VCMI 1.8 or set VCMI_SERVER to path of the executable")
 
-        os.makedirs(os.path.dirname(self.__settings_path))
+        os.makedirs(self.__config_path)
         self.__install_h3_data(os.path.join(directory, "data/vcmi"))
         self.__check_export()
 
@@ -42,21 +43,24 @@ class VcmiServer:
     def __check_export(self):
         """Detects incompatible versions of VCMI before any mod is processed"""
         self.__install_mods({})
-        self.__write_preset([], [])
+        self.__write_preset([], {})
+        self.__write_settings("english")
         self.__run()
         for content_type in CONTENT_TYPES:
             directory = os.path.join(self.__export_path, content_type)
             if not os.path.isdir(directory) or not any(x.startswith(f"core_{content_type}.") for x in os.listdir(directory)):
                 raise RuntimeError("vcmiserver did not export " + content_type)
 
-    def export(self, root_id, root_paths, dependencies):
+    def export(self, root_id, root_paths, submods, language):
         """Returns configuration of all active mods: result[mod ID][content type][object name]
 
         root_paths -- directories of the mod and of root mods of its dependencies, by mod ID
-        dependencies -- mod IDs to activate in addition to submods that are active by default
+        submods -- by mod ID, whether a submod is active. Other submods are in their default state
+        language -- language of the game
         """
         self.__install_mods(root_paths)
-        self.__write_preset(list(root_paths), dependencies)
+        self.__write_preset(list(root_paths), submods)
+        self.__write_settings(language)
         self.__run()
 
         # server removes mods that can not be loaded from the preset and does not report an error
@@ -71,18 +75,22 @@ class VcmiServer:
         for mod_id, path in root_paths.items():
             os.symlink(os.path.abspath(path), os.path.join(self.__mods_path, mod_id))
 
-    def __write_preset(self, root_ids, dependencies):
+    def __write_preset(self, root_ids, submods):
         settings = {}
-        for mod_id in dependencies:
+        for mod_id, is_active in submods.items():
             root, _, submod = mod_id.partition(".")
             if submod:
-                settings.setdefault(root, {})[submod] = True
+                settings.setdefault(root, {})[submod] = is_active
         preset = {"mods": ["vcmi"] + root_ids, "settings": settings}
-        with open(self.__settings_path, "w") as file:
+        with open(self.__preset_path, "w") as file:
             json.dump({"activePreset": "default", "presets": {"default": preset}}, file)
 
+    def __write_settings(self, language):
+        with open(os.path.join(self.__config_path, "settings.json"), "w") as file:
+            json.dump({"general": {"language": language}}, file)
+
     def __read_active_mods(self):
-        with open(self.__settings_path) as file:
+        with open(self.__preset_path) as file:
             return json.load(file)["presets"]["default"]["mods"]
 
     def __run(self):

@@ -20,7 +20,7 @@ def build_mod_page(mod_id, mod, storage, server):
 
         add_mod_info(md, mod)
         add_screenshots(md, mod)
-        is_complete = try_add_submods(md, mod_id, storage, server)
+        is_complete = try_add_submods(md, mod_id, mod, storage, server)
         md.create_md_file()
         return is_complete
     except Exception:
@@ -56,19 +56,22 @@ def add_screenshots(md, mod):
             md.new_paragraph(Html.image(path=screenshot, size='100'))
     md.write('</p>')
 
-def try_add_submods(md, mod_id, storage, server):
+def try_add_submods(md, mod_id, mod, storage, server):
     """Returns false on failure. Page without submods is still useful, and is linked from the overview"""
     md.new_header(level=2, title="Submods")
     try:
-        return add_submods(md, mod_id, storage, server)
+        return add_submods(md, mod_id, mod, storage, server)
     except Exception:
         log.exception('failed to add submods of ' + mod_id)
         return False
 
-def add_submods(md, mod_id, storage, server):
+def add_submods(md, mod_id, mod, storage, server):
     dependencies = storage.get_dependencies(mod_id)
     root_ids = [mod_id] + sorted({x.split(".")[0] for x in dependencies} - {mod_id})
-    config = server.export(mod_id, {x: storage.get_path(x) for x in root_ids}, dependencies)
+    submods = {x: True for x in dependencies} | {x: False for x in storage.get_conflicting_submods(mod_id, dependencies)}
+    # VCMI only loads translations into language of the game
+    language = mod.get("language", "english") if mod["modType"] == "Translation" else "english"
+    config = server.export(mod_id, {x: storage.get_path(x) for x in root_ids}, submods, language)
     media = ModMedia({k: v for x in root_ids for k, v in storage.get_mods(x).items()})
 
     is_complete = True

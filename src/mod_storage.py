@@ -9,6 +9,8 @@ from helper import download, load_vcmi_json
 
 log = logging.getLogger('VCMI')
 
+BUILT_IN_MODS = ["core", "vcmi"]
+
 def find_file(directory, name):
     for entry in os.listdir(directory):
         if entry.lower() == name:
@@ -68,7 +70,7 @@ class ModStorage:
         queue = [root_id]
         while queue:
             mod_id = queue.pop()
-            if mod_id in result:
+            if mod_id in result or mod_id.split(".")[0] in BUILT_IN_MODS:
                 continue
             path = self.__find_mod(mod_id)
             if path is None:
@@ -79,6 +81,15 @@ class ModStorage:
             if "." in mod_id:
                 queue.append(mod_id.rsplit(".", 1)[0])
         return result - {root_id}
+
+    def get_conflicting_submods(self, root_id, dependencies):
+        """Returns IDs of optional submods that prevent the mod or its dependencies from being loaded"""
+        required = dependencies | {root_id}
+        root_ids = {x.split(".")[0] for x in required}
+        paths = {k: v for x in root_ids for k, v in self.get_mods(x).items()}
+        conflicts = {k: {x.lower() for x in self.get_mod_config(v).get("conflicts") or []} for k, v in paths.items()}
+        required_conflicts = set().union(*(conflicts[x] for x in required))
+        return {x for x in conflicts if "." in x and x not in required and (x in required_conflicts or conflicts[x] & required)}
 
     def __find_mod(self, mod_id):
         root = mod_id.split(".")[0]
