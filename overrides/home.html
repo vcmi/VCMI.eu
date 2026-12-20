@@ -2,7 +2,7 @@
 
 {% extends "main.html" %}
 
-{% macro icon(name) %}<span class="home-icon">{% include ".icons/" ~ name ~ ".svg" %}</span>{% endmacro %}
+{% from "partials/home-icon.html" import icon %}
 
 {% macro screenshot(file, width, height, description, class="") %}
 <a class="glightbox home-shot {{ class }}" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom" href="img/screenshots/main_page/{{ file | urlencode }}">
@@ -117,6 +117,7 @@
 </div>
 
 <script src="theme/shield.js"></script>
+<script src="theme/common.js"></script>
 <script src="theme/home.js"></script>
 {% endblock %}
 {% block container %}{% endblock %}

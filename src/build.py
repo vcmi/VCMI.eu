@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import shutil
@@ -42,6 +43,12 @@ def load_mod_repo():
             mod_repo[mod_id.lower()] = None
     return mod_repo
 
+def write_mod_index(mods):
+    """Names and pages of mods, for the lobby page. API of the lobby only provides IDs"""
+    os.makedirs("docs/assets", exist_ok=True)
+    with open("docs/assets/mods.json", "w", encoding="utf-8") as file:
+        json.dump({k: {"name": v["name"], "page": f'{v["modType"]}/{v["name"]}'} for k, v in mods.items()}, file, ensure_ascii=False)
+
 def build_mod_pages(mods, mod_repo):
     """Returns IDs of mods with missing or incomplete pages"""
     failed_mods = []
@@ -81,6 +88,7 @@ def main(selected_ids):
     build_extract_main_repo(download(VCMI_URL))
     log.info('Create mod pages')
     build_mod_overview(mods)
+    write_mod_index(mods)
     failed_mods = [x for x in selected_mods if x not in mods] + build_mod_pages(mods, mod_repo)
     log.info('finished')
 

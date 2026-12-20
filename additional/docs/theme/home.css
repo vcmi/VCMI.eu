@@ -1,4 +1,4 @@
-/* Home page. All rules are limited to .home, since instant navigation may keep this file loaded on other pages */
+/* Home page, also used by the lobby page. All rules are limited to .home, since instant navigation may keep this file loaded on other pages */
 
 .home {
     --ground: #160c08;
