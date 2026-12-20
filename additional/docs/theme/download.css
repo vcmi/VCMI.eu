@@ -1,0 +1,330 @@
+/* Download page, in addition to home.css */
+
+.download {
+    --panel: #1f120c;
+}
+
+.download [id] {
+    scroll-margin-top: 90px;
+}
+
+.download [hidden] {
+    display: none;
+}
+
+.download h3,
+.download h4 {
+    margin: 0;
+    color: var(--parchment);
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Hero */
+
+.download .download-hero {
+    min-height: 0;
+}
+
+.download .download-hero .home-hero__inner {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    padding-block: 56px 72px;
+}
+
+.download-shield {
+    display: block;
+    justify-self: center;
+    width: min(100%, 330px);
+    height: auto;
+    user-select: none;
+    animation: download-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes download-float {
+    from { transform: translateY(-7px); }
+    to { transform: translateY(7px); }
+}
+
+.download-main .home-button--primary {
+    min-height: 60px;
+    padding: 0 30px;
+    font-size: 20px;
+}
+
+.download-main--changed {
+    animation: home-appear .5s both;
+}
+
+.download .download-note {
+    margin-top: 14px;
+    color: var(--parchment);
+    font-size: 16px;
+}
+
+.download .download-release {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* Platforms */
+
+.download-section,
+.download-data__inner {
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 72px var(--gutter);
+}
+
+.download-platforms {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+    margin-top: 36px;
+}
+
+.download-platform {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px;
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+.download-platform--detected {
+    order: -1;
+    box-shadow: 0 0 0 2px var(--gold);
+}
+
+.download-platform h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    width: 100%;
+}
+
+.download-platform h3 .home-icon {
+    color: var(--gold);
+    font-size: 28px;
+}
+
+.download-platform__badge {
+    display: none;
+    margin-left: auto;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.download-platform--detected .download-platform__badge {
+    display: block;
+}
+
+.download .download-platform h4 {
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.download .download-packages,
+.download .download-files,
+.download .download-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.download .download-files {
+    gap: 2px 22px;
+    margin-top: 4px;
+}
+
+.download li {
+    margin: 0;
+}
+
+.download-packages .home-button {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 16px;
+}
+
+.download-files a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    color: var(--parchment);
+    transition: color .2s;
+}
+
+.download-files a:hover {
+    color: var(--gold);
+}
+
+.download-files .home-icon {
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.download-size {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.download-command {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-top: 20px;
+    padding-left: 16px;
+    border-radius: 6px;
+    background: var(--ground);
+}
+
+.download .download-command code {
+    overflow-x: auto;
+    padding: 0;
+    background: none;
+    color: var(--parchment);
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.download-command button {
+    flex: none;
+    min-width: 76px;
+    min-height: 44px;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.download-command button:focus-visible {
+    outline: 3px solid var(--gold);
+}
+
+.download-guide {
+    margin-top: auto;
+}
+
+.download-platform > :nth-last-child(2):not(h3) {
+    margin-bottom: 18px;
+}
+
+/* Data files */
+
+.download-data {
+    background: var(--leather) url("background_red.jpg") center;
+}
+
+.download-data__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px 7vw;
+    align-items: center;
+}
+
+.download .download-data p {
+    color: var(--parchment);
+}
+
+.download .download-data h3 + .download-links {
+    margin-top: 12px;
+}
+
+.download .download-data .download-links + p {
+    font-size: 15px;
+}
+
+.download .download-links {
+    display: grid;
+    gap: 0;
+}
+
+.download-links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--parchment);
+    transition: color .2s;
+}
+
+.download-links b {
+    font-weight: 500;
+}
+
+.download-links span {
+    flex: none;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.download-data .download-links span {
+    color: var(--parchment);
+    opacity: .8;
+}
+
+.download-links a:hover {
+    color: var(--gold);
+}
+
+@media (scripting: none) {
+    .download-command button {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .download .download-hero .home-hero__inner {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 28px 48px;
+    }
+
+    .download-shield {
+        order: -1;
+        width: min(46vw, 190px);
+    }
+
+    .download-section,
+    .download-data__inner {
+        padding-block: 52px;
+    }
+
+    .download-data__inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .download-platform {
+        padding: 22px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .download-main .home-button {
+        justify-content: center;
+        width: 100%;
+        padding: 0 16px;
+        font-size: 18px;
+    }
+
+    .download-data .home-button {
+        padding: 0 16px;
+        font-size: 16px;
+    }
+}
