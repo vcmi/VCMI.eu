@@ -670,3 +670,302 @@
         transition: none;
     }
 }
+
+/* Tabs of the overview with content of all mods */
+
+.mods-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 26px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+}
+
+.mods-tabs[hidden] {
+    display: none;
+}
+
+.mods-tabs button {
+    flex: none;
+    padding: 12px 18px;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-family: var(--title-font);
+    font-size: 21px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+}
+
+.mods-tabs button span {
+    margin-left: 4px;
+    font-family: var(--md-text-font-family);
+    font-size: 14px;
+}
+
+.mods-tabs button:hover {
+    color: var(--parchment);
+}
+
+.mods-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--gold);
+    color: var(--parchment);
+}
+
+.mods-tabs button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+}
+
+.browser-filter select {
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--parchment);
+    font: inherit;
+}
+
+.browser-filter .mods-search input {
+    padding-left: 16px;
+}
+
+.mods .browser-count {
+    margin: -12px 0 16px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.browser__details {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.browser__mod {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.browser__mod:hover {
+    text-decoration: underline;
+}
+
+.browser__no-image {
+    display: block;
+    background: rgb(238 199 111 / .08);
+}
+
+/* Towns and heroes */
+
+.browser-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 18px;
+}
+
+.browser-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+.browser-card__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 18px 4px;
+    color: var(--parchment);
+}
+
+.browser-card > .browser__mod {
+    padding: 4px 18px 16px;
+}
+
+.browser-card strong {
+    font-family: var(--title-font);
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.browser-card__link:hover strong {
+    color: var(--gold);
+}
+
+.browser-card__image {
+    display: block;
+    width: calc(100% + 36px);
+    margin: 0 -18px 12px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.browser-card--hero .browser-card__link {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 2px 14px;
+    padding-top: 16px;
+}
+
+.browser-card__portrait {
+    grid-row: span 3;
+    width: 58px;
+    height: 64px;
+    border-radius: 3px;
+}
+
+.browser__specialty {
+    grid-column: 2;
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.browser__text {
+    color: #dccfb5;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Artifacts and spells */
+
+.browser-entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 0 34px;
+}
+
+.browser-entry {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgb(238 199 111 / .13);
+}
+
+.browser-entry__icon {
+    justify-self: center;
+    max-width: 58px;
+    max-height: 64px;
+    border-radius: 3px;
+}
+
+.browser-entry__name {
+    color: var(--parchment);
+    font-family: var(--title-font);
+    font-size: 19px;
+    line-height: 1.25;
+}
+
+.browser-entry__name:hover {
+    color: var(--gold);
+}
+
+.mods .browser-entry p {
+    max-width: none;
+    margin: 5px 0 2px;
+    color: #dccfb5;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Creatures */
+
+.home .browser-table__scroll {
+    margin: 0;
+    overflow-x: auto;
+}
+
+.browser-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.browser-table th {
+    padding: 0 6px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.browser-table td {
+    padding: 6px;
+    border-bottom: 1px solid rgb(238 199 111 / .1);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.browser-table :is(th, td):is(:first-child, :nth-child(2), :last-child) {
+    text-align: left;
+}
+
+.browser-table__sort {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.browser-table__sort:hover,
+.browser-table th[aria-sort] .browser-table__sort {
+    color: var(--gold);
+}
+
+.browser-table th[aria-sort="descending"] .browser-table__sort::after {
+    content: " ↓";
+}
+
+.browser-table th[aria-sort="ascending"] .browser-table__sort::after {
+    content: " ↑";
+}
+
+.browser-table tbody tr:hover {
+    background: rgb(238 199 111 / .06);
+}
+
+.browser-table__name {
+    min-width: 230px;
+}
+
+.browser-table__name a {
+    color: var(--parchment);
+    font-weight: 500;
+}
+
+.browser-table__name a:hover {
+    color: var(--gold);
+}
+
+.browser-table__icon {
+    display: inline-block;
+    width: 29px;
+    height: 32px;
+    margin-right: 10px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+/* Object of a mod that was opened from the overview */
+
+.md-typeset :is(.mod-creature, .mod-entry, .mod-town)[id] {
+    scroll-margin-top: 90px;
+}
+
+.md-typeset :is(.mod-creature, .mod-entry, .mod-town):target {
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--gold);
+    animation: mod-highlight 2.5s ease-out;
+}
+
+@keyframes mod-highlight {
+    from { box-shadow: 0 0 0 2px var(--gold), 0 0 40px rgb(238 199 111 / .45); }
+}

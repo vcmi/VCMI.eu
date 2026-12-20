@@ -1,4 +1,11 @@
 {% filter compact %}
+{% set tabs = {"mods": ("Mods", cards | length), "towns": ("Towns", counts.towns), "creatures": ("Creatures", counts.creatures), "heroes": ("Heroes", counts.heroes), "artifacts": ("Artifacts", counts.artifacts), "spells": ("Spells", counts.spells)} %}
+<nav class="mods-tabs" role="tablist" aria-label="Content of mods" hidden>
+  {% for id, (name, count) in tabs.items() if count %}
+  <button type="button" role="tab" data-tab="{{ id }}" aria-selected="{{ "true" if loop.first else "false" }}">{{ name }} <span>{{ count }}</span></button>
+  {% endfor %}
+</nav>
+<div class="mods-panel" data-tab="mods">
 <div class="mods-filter" hidden>
   <label class="mods-search">{{ icon("material/magnify") }}<input type="search" id="mods-search" placeholder="Search in mods" aria-label="Search in mods" autocomplete="off"></label>
   <label class="mods-sort">Sort by <select id="mods-sort"><option value="stars">popularity</option><option value="name">name</option><option value="size">size</option></select></label>
@@ -43,5 +50,7 @@
   {% endfor %}
 </ul>
 <button type="button" class="home-button mods-more" hidden>Show all</button>
+</div>
+<div class="mods-panel browser" hidden data-images="../../assets/mods/" data-data="../../assets/mod-browser/"></div>
 {% endfilter %}
 

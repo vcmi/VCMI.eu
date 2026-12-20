@@ -1,3 +1,4 @@
+from build_mod_browser import build_mod_browser
 from mod_description import get_page, get_summary, get_translations
 from templating import write_page
 
@@ -37,4 +38,4 @@ def build_mod_overview(mods, pages, images):
         "template": "mods.html",
         "hide": ["navigation", "toc"],
         "count": len(cards)
-    }, cards=cards, types=types, image=lambda x: "../../" + images.publish(x))
+    }, cards=cards, types=types, counts=build_mod_browser(mods, pages, images), image=lambda x: "../../" + images.publish(x))

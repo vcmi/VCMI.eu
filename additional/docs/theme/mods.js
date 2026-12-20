@@ -12,7 +12,7 @@
     const texts = new Map(cards.map(x => [x, x.textContent.toLowerCase()]));
 
     // selection is part of the address, so that it can be shared and is kept when a visitor returns to the page
-    const parameters = new URLSearchParams(location.search);
+    const parameters = new URLSearchParams(location.search.includes("tab=") ? "" : location.search);
     let showAll = false;
     let type = parameters.get("type") || "";
     if (!buttons.some(x => x.dataset.type === type))

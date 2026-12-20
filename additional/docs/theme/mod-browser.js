@@ -1,0 +1,301 @@
+/* Tabs of the overview of mods with towns, creatures, heroes, artifacts and spells of all mods. Data is created by src/build_mod_browser.py */
+(function () {
+    const PAGE_SIZE = 100;
+    const page = document.querySelector(".mods");
+    const tabs = page.querySelector(".mods-tabs");
+    const panel = page.querySelector(".browser");
+    if (!tabs || !panel)
+        return;
+
+    const creatureStats = ["Attack", "Defense", "Damage", "Health", "Speed", "Growth", "AI value"];
+    const statValue = (item, name) => name === "Damage" ? (item.s[2] + item.s[3]) / 2 : item.s[{ Attack: 0, Defense: 1, Health: 4, Speed: 5, Growth: 6, "AI value": 7 }[name]];
+
+    // filters: field name and label. Values of the filters are taken from the data
+    const TYPES = {
+        towns: { layout: "cards", filters: [["a", "Alignment"]], sorts: { name: "Name", mod: "Mod" } },
+        creatures: { layout: "table", filters: [["l", "Level"], ["t", "Town"]], sorts: { level: "Level", name: "Name", mod: "Mod", ...Object.fromEntries(creatureStats.map(x => [x, x])) } },
+        heroes: { layout: "cards", filters: [["c", "Class"], ["g", "Gender"]], sorts: { name: "Name", mod: "Mod" } },
+        artifacts: { layout: "entries", filters: [["c", "Class"], ["s", "Slot"]], sorts: { name: "Name", mod: "Mod" } },
+        spells: { layout: "entries", filters: [["l", "Level"], ["k", "School"]], sorts: { level: "Level", name: "Name", mod: "Mod" } }
+    };
+
+    const parameters = new URLSearchParams(location.search);
+    const cache = {};
+    let state = null;
+
+    function create(name, className, text) {
+        const element = document.createElement(name);
+        if (className)
+            element.className = className;
+        if (text !== undefined && text !== null)
+            element.textContent = text;
+        return element;
+    }
+
+    function storeSelection() {
+        const values = state ? { tab: state.type, search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
+        const query = new URLSearchParams(Object.entries(values).filter(x => x[1] !== "" && x[1] !== undefined)).toString();
+        // filters of the list of mods are not kept if another tab is selected
+        if (state || !location.search.includes("tab="))
+            history.replaceState(history.state, "", location.pathname + (query && "?" + query));
+        else
+            history.replaceState(history.state, "", location.pathname);
+    }
+
+    async function load(type) {
+        if (!cache[type]) {
+            const response = await fetch(panel.dataset.data + type + ".json");
+            if (!response.ok)
+                throw new Error("status " + response.status);
+            cache[type] = await response.json();
+        }
+        return cache[type];
+    }
+
+    function getValues(item, field) {
+        const value = item[field];
+        return Array.isArray(value) ? value : [value];
+    }
+
+    function compare(a, b) {
+        const { sort, data } = state;
+        let result;
+        if (sort === "name")
+            result = a.n.localeCompare(b.n);
+        else if (sort === "mod")
+            result = data.mods[a.m].localeCompare(data.mods[b.m]);
+        else if (sort === "level")
+            result = (a.l || 99) - (b.l || 99); // objects without level, e.g. war machines, are listed last
+        else
+            result = statValue(a, sort) - statValue(b, sort);
+        if (state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level"))
+            result = -result;
+        return result || a.n.localeCompare(b.n);
+    }
+
+    function getMatches() {
+        const words = state.search.toLowerCase().split(/\s+/).filter(Boolean);
+        return state.data.items.filter(item => {
+            for (const [field, value] of Object.entries(state.filters))
+                if (value !== "" && !getValues(item, field).map(String).includes(value))
+                    return false;
+            const text = [item.n, item.t, item.c, item.p, item.d, item.a, state.data.mods[item.m], ...(item.k || []), ...(item.s && !Array.isArray(item.s[0]) && typeof item.s[0] === "string" ? item.s : [])].join(" ").toLowerCase();
+            return words.every(x => text.includes(x));
+        }).sort(compare);
+    }
+
+    function createImage(name, className) {
+        if (!name)
+            return create("span", className + " browser__no-image");
+        const img = create("img", className + " off-glb");
+        img.src = panel.dataset.images + name;
+        img.alt = "";
+        img.loading = "lazy";
+        return img;
+    }
+
+    function createModLink(item) {
+        const link = create("a", "browser__mod", state.data.mods[item.m]);
+        link.href = "../" + item.u.split("#")[0];
+        return link;
+    }
+
+    function createObjectLink(item, className) {
+        const link = create("a", className, item.n);
+        link.href = "../" + item.u;
+        return link;
+    }
+
+    const RENDER = {
+        towns(item) {
+            const card = create("article", "browser-card browser-card--town");
+            const link = create("a", "browser-card__link");
+            link.href = "../" + item.u;
+            link.append(createImage(item.i, "browser-card__image"), create("strong", "", item.n), create("span", "browser__details", item.a ? item.a + " alignment" : ""), create("span", "browser__text", item.d));
+            card.append(link, createModLink(item));
+            return card;
+        },
+        heroes(item) {
+            const card = create("article", "browser-card browser-card--hero");
+            const link = create("a", "browser-card__link");
+            link.href = "../" + item.u;
+            link.append(createImage(item.i, "browser-card__portrait"), create("strong", "", item.n), create("span", "browser__details", [item.c, item.g].filter(Boolean).join(" · ")), create("span", "browser__specialty", item.p));
+            card.append(link, createModLink(item));
+            return card;
+        },
+        entry(item) {
+            const entry = create("article", "browser-entry");
+            const text = create("div");
+            const details = state.type === "spells" ? [...item.k, item.l ? "level " + item.l : ""] : [item.c, ...item.s];
+            text.append(createObjectLink(item, "browser-entry__name"), create("span", "browser__details", details.filter(Boolean).join(" · ")), create("p", "", item.d), createModLink(item));
+            entry.append(createImage(item.i, "browser-entry__icon"), text);
+            return entry;
+        },
+        row(item) {
+            const row = create("tr");
+            const name = create("td", "browser-table__name");
+            name.append(createImage(item.i, "browser-table__icon"), createObjectLink(item));
+            const cells = [item.t, item.l || "–", item.s[0], item.s[1], item.s[2] === item.s[3] ? item.s[2] : `${item.s[2]}–${item.s[3]}`, item.s[4], item.s[5], item.s[6], item.s[7]];
+            const mod = create("td");
+            mod.append(createModLink(item));
+            row.append(name, ...cells.map(x => create("td", "", x)), mod);
+            return row;
+        }
+    };
+
+    function createTable() {
+        const table = create("table", "browser-table");
+        const head = create("tr");
+        for (const [sort, label] of [["name", "Creature"], [null, "Town"], ["level", "Level"], ...creatureStats.map(x => [x, x]), ["mod", "Mod"]]) {
+            const cell = create("th");
+            if (!sort) {
+                cell.textContent = label;
+            } else {
+                const button = create("button", "browser-table__sort", label);
+                button.type = "button";
+                button.dataset.sort = sort;
+                if (sort === state.sort) {
+                    const isDescending = state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level");
+                    cell.ariaSort = isDescending ? "descending" : "ascending";
+                }
+                button.addEventListener("click", () => {
+                    if (state.sort === sort) {
+                        state.descending = !(state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level"));
+                    } else {
+                        state.sort = sort;
+                        state.descending = null;
+                    }
+                    state.limit = PAGE_SIZE;
+                    render();
+                });
+                cell.append(button);
+            }
+            head.append(cell);
+        }
+        table.append(create("thead"), create("tbody"));
+        table.tHead.append(head);
+        return table;
+    }
+
+    function render() {
+        const matches = getMatches();
+        const config = TYPES[state.type];
+        const results = state.elements.results;
+        results.replaceChildren();
+
+        if (config.layout === "table") {
+            const table = createTable();
+            table.tBodies[0].append(...matches.slice(0, state.limit).map(RENDER.row));
+            const wrapper = create("div", "browser-table__scroll md-typeset__scrollwrap");
+            wrapper.append(table);
+            results.append(wrapper);
+        } else {
+            const list = create("div", "browser-" + config.layout);
+            list.append(...matches.slice(0, state.limit).map(config.layout === "entries" ? RENDER.entry : RENDER[state.type]));
+            results.append(list);
+        }
+
+        state.elements.count.textContent = matches.length === state.data.items.length ? `${matches.length} ${state.type}` : `${matches.length} of ${state.data.items.length} ${state.type}`;
+        state.elements.more.hidden = matches.length <= state.limit;
+        state.elements.more.textContent = `Show ${Math.min(PAGE_SIZE, matches.length - state.limit)} more`;
+        state.elements.sort.value = state.sort;
+        storeSelection();
+    }
+
+    function createControls() {
+        const config = TYPES[state.type];
+        const bar = create("div", "browser-filter mods-filter");
+        const label = create("label", "mods-search");
+        const search = create("input");
+        search.type = "search";
+        search.placeholder = "Search in " + state.type;
+        search.ariaLabel = "Search in " + state.type;
+        search.value = state.search;
+        search.addEventListener("input", () => {
+            state.search = search.value.trim();
+            state.limit = PAGE_SIZE;
+            render();
+        });
+        label.append(search);
+        bar.append(label);
+
+        for (const [field, name] of config.filters) {
+            const values = [...new Set(state.data.items.flatMap(x => getValues(x, field)).filter(x => x !== "" && x !== null && x !== undefined && x !== 0))];
+            values.sort((a, b) => typeof a === "number" ? a - b : String(a).localeCompare(String(b)));
+            if (values.length < 2)
+                continue;
+            const select = create("select");
+            select.ariaLabel = name;
+            select.append(new Option(`${name}: all`, ""), ...values.map(x => new Option(String(x), String(x))));
+            select.value = state.filters[field] ?? "";
+            select.addEventListener("change", () => {
+                state.filters[field] = select.value;
+                state.limit = PAGE_SIZE;
+                render();
+            });
+            bar.append(select);
+        }
+
+        const sort = create("select");
+        sort.ariaLabel = "Sort by";
+        sort.append(...Object.entries(config.sorts).map(([value, text]) => new Option("Sort by " + text.toLowerCase(), value)));
+        sort.addEventListener("change", () => {
+            state.sort = sort.value;
+            state.descending = null;
+            render();
+        });
+        bar.append(sort);
+
+        const count = create("p", "browser-count");
+        count.role = "status";
+        const results = create("div");
+        const more = create("button", "home-button mods-more");
+        more.type = "button";
+        more.addEventListener("click", () => {
+            state.limit += PAGE_SIZE;
+            render();
+        });
+        panel.replaceChildren(bar, count, results, more);
+        state.elements = { count, results, more, sort };
+    }
+
+    async function show(type) {
+        for (const tab of tabs.querySelectorAll("[data-tab]"))
+            tab.ariaSelected = String(tab.dataset.tab === type);
+        for (const element of page.querySelectorAll(".mods-panel"))
+            element.hidden = (element.dataset.tab === "mods") !== (type === "mods");
+        if (type === "mods") {
+            state = null;
+            storeSelection();
+            return;
+        }
+
+        panel.replaceChildren(create("p", "browser-count", "Loading …"));
+        try {
+            const data = await load(type);
+            const fromAddress = parameters.get("tab") === type;
+            const sorts = Object.keys(TYPES[type].sorts);
+            state = {
+                type, data,
+                defaultSort: sorts[0],
+                sort: fromAddress && sorts.includes(parameters.get("sort")) ? parameters.get("sort") : sorts[0],
+                descending: fromAddress && parameters.get("order") ? parameters.get("order") === "desc" : null,
+                search: fromAddress ? parameters.get("search") || "" : "",
+                filters: Object.fromEntries(TYPES[type].filters.map(([field]) => [field, fromAddress ? parameters.get(field) || "" : ""])),
+                limit: PAGE_SIZE
+            };
+            createControls();
+            render();
+        } catch (error) {
+            console.warn("Could not load " + type, error);
+            panel.replaceChildren(create("p", "browser-count", "This list could not be loaded."));
+        }
+    }
+
+    for (const tab of tabs.querySelectorAll("[data-tab]"))
+        tab.addEventListener("click", () => show(tab.dataset.tab));
+    tabs.hidden = false;
+    const initial = parameters.get("tab");
+    if (initial && TYPES[initial] && tabs.querySelector(`[data-tab="${initial}"]`))
+        show(initial);
+})();

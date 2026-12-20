@@ -50,7 +50,10 @@ class ContentReader:
         results = []
         for name, config in self.__config.get(content_type, {}).items():
             try:
-                results.append(function(config))
+                result = function(config)
+                if result is not None:
+                    result["id"] = name
+                results.append(result)
             except Exception:
                 log.exception(f'failed to process {content_type} {self.__mod_id}:{name}')
                 self.has_errors = True
@@ -76,6 +79,8 @@ class ContentReader:
         damage = creature.get("damage", {"min": 0, "max": 0})
         return {
             "name": creature["name"]["singular"],
+            "faction": creature.get("faction"),
+            "damage": [damage["min"], damage["max"]],
             "level": creature.get("level", 0),
             "is_special": bool(creature.get("special")),
             "ai_value": creature.get("aiValue", 0),
@@ -103,6 +108,7 @@ class ContentReader:
             "level": spell.get("level", 0),
             "is_special": is_special,
             "icon": self.__save_icon(spell["graphics"]["iconBook"]),
+            "schools": [split_words(k) for k, v in spell.get("school", {}).items() if v],
             "details": [split_words(k) for k, v in spell.get("school", {}).items() if v] + ([] if is_special else [f'level {spell.get("level", 0)}']),
             "description": format_text(descriptions[0], spell["name"]) if descriptions else ""
         }
@@ -116,6 +122,8 @@ class ContentReader:
         return {
             "name": name,
             "icon": self.__save_icon(artifact["graphics"]["image"]),
+            "class": split_words(artifact.get("class") or ""),
+            "slots": slots,
             "details": [split_words(x) for x in [artifact.get("class")] if x] + slots,
             "description": format_text(artifact["text"].get("description", ""), name)
         }
@@ -127,6 +135,8 @@ class ContentReader:
         return {
             "name": texts["name"],
             "icon": self.__save_icon(hero["images"]["large"]),
+            "class": split_words(hero.get("class") or ""),
+            "gender": "female" if hero.get("female") else "male",
             "details": ["female" if hero.get("female") else "male"] + [split_words(x) for x in [hero.get("class")] if x],
             "specialty": texts["specialty"]["name"],
             "description": format_text(texts["biography"], texts["name"])
@@ -142,6 +152,7 @@ class ContentReader:
         puzzle = self.__compose([(f'{puzzle_map["prefix"]}{i:02}', x["x"], x["y"]) for i, x in enumerate(puzzle_map["pieces"])]) if puzzle_map else None
         return {
             "name": faction.get("name", ""),
+            "alignment": faction.get("alignment"),
             "description": format_text(faction.get("description", "")),
             "details": [x + " alignment" for x in [faction.get("alignment")] if x],
             "screen": self.__images.save_picture(screen) if screen else None,

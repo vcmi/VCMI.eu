@@ -6,7 +6,7 @@
 {% endmacro %}
 
 {% macro town(object) %}
-<div class="mod-town">
+<div class="mod-town" id="{{ object.anchor }}">
   {% if object.screen %}
   <div class="mod-town__screen"><img src="{{ image(object.screen) }}" alt="Town screen of {{ object.name }}" loading="lazy"></div>
   {% endif %}
@@ -22,7 +22,7 @@
 {% endmacro %}
 
 {% macro creature(object) %}
-<article class="mod-creature">
+<article class="mod-creature" id="{{ object.anchor }}">
   <div class="mod-creature__stage">
     {% if object.animation %}
     <img class="off-glb" src="{{ image(object.animation.image) }}" width="{{ object.animation.width }}" height="{{ object.animation.height }}" alt="" loading="lazy">
@@ -44,7 +44,7 @@
 {% endmacro %}
 
 {% macro entry(object) %}
-<article class="mod-entry">
+<article class="mod-entry" id="{{ object.anchor }}">
   {% if object.icon %}<img class="off-glb" src="{{ image(object.icon) }}" alt="" loading="lazy">{% else %}<span></span>{% endif %}
   <div>
     <b>{{ object.name }}</b>

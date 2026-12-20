@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 
 from helper import get_mod_description
 from mod_content import ContentReader
@@ -13,7 +14,7 @@ log = logging.getLogger('VCMI')
 
 def build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache):
     """Returns data for the overview: whether the page is complete, its thumbnail and number of objects"""
-    result = {"is_complete": False, "thumbnail": None, "counts": {}}
+    result = {"is_complete": False, "thumbnail": None, "counts": {}, "submods": []}
     try:
         try:
             submods, result["is_complete"] = get_submods(mod_id, mod, storage, server, images, cache)
@@ -25,6 +26,8 @@ def build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache):
         cover = find_cover(mod, screenshots, submods)
         if cover is not None:
             result["thumbnail"] = images.save_thumbnail(images.load(cover))
+        add_anchors(submods)
+        result["submods"] = submods
         for submod in submods:
             for content_type, objects in submod["content"].items():
                 result["counts"][content_type] = result["counts"].get(content_type, 0) + sum(not x.get("is_special") for x in objects)
@@ -103,6 +106,18 @@ def get_screenshots(mod_id, mod, images, cache):
         screenshots |= images.save_screenshots(missing)
         cache.store(mod_id + ".screenshots", [mod_id], {x: screenshots[x] for x in urls if x in screenshots})
     return [screenshots[x] for x in urls if x in screenshots]
+
+def add_anchors(submods):
+    """Adds unique ID of each object on the page, e.g. creature-fireNewt"""
+    used = set()
+    for submod in submods:
+        for content_type, objects in submod["content"].items():
+            for x in objects:
+                anchor = re.sub(r"[^\w-]+", "-", f'{content_type.removesuffix("s").replace("heroe", "hero")}-{x["id"]}')
+                while anchor in used:
+                    anchor += "-2"
+                used.add(anchor)
+                x["anchor"] = anchor
 
 def find_cover(mod, screenshots, submods):
     """Returns name of the picture that represents the mod, or None"""
