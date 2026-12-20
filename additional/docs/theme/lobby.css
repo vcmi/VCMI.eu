@@ -2,7 +2,6 @@
 
 .lobby {
     --mark: #c08a2e;
-    --panel: #1f120c;
 }
 
 .lobby .lobby-hero {
@@ -51,7 +50,7 @@
     position: absolute;
     left: 0;
     color: var(--gold);
-    font-family: Marcellus, "Times New Roman", serif;
+    font-family: var(--title-font);
     font-size: 23px;
     line-height: 1.1;
 }

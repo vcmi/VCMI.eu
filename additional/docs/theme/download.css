@@ -1,9 +1,5 @@
 /* Download page, in addition to home.css */
 
-.download {
-    --panel: #1f120c;
-}
-
 .download [id] {
     scroll-margin-top: 90px;
 }

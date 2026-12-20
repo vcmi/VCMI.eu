@@ -1,71 +1,324 @@
-body {
-    background-image: url("background_body.jpg");
+/* Look of all pages. Home, lobby and download page have additional styles in their own files */
+
+:root {
+    --ground: #160c08;
+    --panel: #1f120c;
+    --leather: #4d0b0b;
+    --parchment: #f3e7cf;
+    --muted: #c9b79b;
+    --gold: #eec76f;
+    --line: rgb(238 199 111 / .22);
+    --title-font: Marcellus, "Times New Roman", serif;
 }
 
-.md-header {
-    background-image: url("background_red.jpg");
-    background-attachment: fixed;
-    background-position: top center;
+/* Colors of the theme. Selector has to be more specific than selectors of the theme */
+[data-md-color-scheme="slate"][data-md-color-primary][data-md-color-accent] {
+    --md-default-bg-color: var(--ground);
+    --md-default-bg-color--light: rgb(22 12 8 / .7);
+    --md-default-bg-color--lighter: rgb(22 12 8 / .3);
+    --md-default-bg-color--lightest: rgb(22 12 8 / .12);
+    --md-default-fg-color: var(--parchment);
+    --md-default-fg-color--light: var(--muted);
+    --md-default-fg-color--lighter: rgb(201 183 155 / .55);
+    --md-default-fg-color--lightest: rgb(238 199 111 / .16);
+    --md-primary-fg-color: var(--leather);
+    --md-primary-fg-color--light: var(--leather);
+    --md-primary-fg-color--dark: #360707;
+    --md-primary-bg-color: var(--parchment);
+    --md-primary-bg-color--light: rgb(243 231 207 / .75);
+    --md-accent-fg-color: var(--gold);
+    --md-accent-fg-color--transparent: rgb(238 199 111 / .1);
+    --md-accent-bg-color: #2a1506;
+    --md-typeset-color: #e4d7bd;
+    --md-typeset-a-color: var(--gold);
+    --md-typeset-mark-color: rgb(238 199 111 / .25);
+    --md-typeset-kbd-color: #35231a;
+    --md-typeset-kbd-accent-color: #4a3325;
+    --md-typeset-kbd-border-color: #0c0604;
+    --md-typeset-table-color: var(--line);
+    --md-typeset-table-color--light: rgb(238 199 111 / .05);
+    --md-code-bg-color: var(--panel);
+    --md-code-bg-color--light: rgb(31 18 12 / .7);
+    --md-code-bg-color--lighter: rgb(31 18 12 / .3);
+    --md-code-fg-color: #e9dcc3;
+    --md-code-hl-color: var(--gold);
+    --md-code-hl-color--light: rgb(238 199 111 / .12);
+    --md-code-hl-keyword-color: #f0a36b;
+    --md-code-hl-string-color: #a9c77d;
+    --md-code-hl-number-color: #ef8f7c;
+    --md-code-hl-constant-color: #ef8f7c;
+    --md-code-hl-special-color: #ef8f7c;
+    --md-code-hl-function-color: #eec76f;
+    --md-code-hl-name-color: #e9dcc3;
+    --md-code-hl-operator-color: var(--muted);
+    --md-code-hl-punctuation-color: var(--muted);
+    --md-code-hl-variable-color: #8fc1c9;
+    --md-code-hl-comment-color: #a3917a;
+    --md-code-hl-generic-color: var(--muted);
+    --md-footer-bg-color--dark: var(--leather);
+    --md-footer-fg-color: var(--parchment);
+    --md-footer-fg-color--light: rgb(243 231 207 / .8);
+    --md-footer-fg-color--lighter: rgb(243 231 207 / .7);
 }
-.md-nav__title {
-    background-image: url("background_red.jpg");
-}
-.md-footer-meta {
-    background-image: url("background_red.jpg");
-}
+
+/* Header and footer */
+
+.md-header,
 .md-tabs {
     background-image: url("background_red.jpg");
     background-attachment: fixed;
     background-position: top center;
 }
 
-.md-content {
-    background-image: url("background_gen.jpg");
-    box-shadow: 0 0 10px rgb(0, 0, 0);
+.md-footer-meta {
+    background-image: url("background_red.jpg");
 }
 
-.md-sidebar__scrollwrap {
-    background-image: url("background_gen.jpg");
-    box-shadow: 0 0 10px rgb(0, 0, 0);
+.md-header__button.md-logo img {
+    width: auto;
+    height: 2.4rem;
 }
 
-/*.md-sidebar {
-    padding: 0;
-}*/
+@media screen and (min-width: 60em) {
+    #__search:checked ~ .md-header .md-search {
+        flex: 0 1 28rem;
+    }
 
-.md-nav--primary .md-nav__title {
-    background:url("background_red.jpg") !important;
-    box-shadow:unset !important;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    text-align: center;
-}
-.md-nav--secondary .md-nav__title {
-    background:url("background_red.jpg") !important;
-    box-shadow:unset !important;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    text-align: center;
-}
-
-.md-nav__source {
-    background-color:inherit !important;
-}
-
-@media screen and (min-width: 76.2344em) {
-    div>nav>ul>li>label.md-nav__link {
-        background:url("background_red.jpg") !important;
-        box-shadow:unset !important;
-        padding-top: 10px;
-        padding-bottom: 10px;
-        text-align: center !important; 
-        margin-right: 0 !important;
-        margin-left: -0.6rem !important;
-        display: inline-block;
-        width: 105%;
+    #__search:checked ~ .md-header .md-search__inner {
+        width: 28rem;
     }
 }
 
-.md-nav {
-    padding-left: 0 !important;
+/* Navigation and table of contents */
+
+.md-nav__link {
+    color: var(--muted);
+    transition: color .15s;
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active code {
+    font-weight: 500;
+}
+
+.md-nav--secondary .md-nav__title {
+    color: var(--parchment);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+@media screen and (min-width: 76.25em) {
+    /* name of the section that is selected in the header */
+    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+        color: var(--parchment);
+        font-size: .75rem;
+        font-weight: 500;
+    }
+
+    .md-sidebar--primary .md-sidebar__scrollwrap {
+        margin-right: .4rem;
+    }
+
+    .md-sidebar--secondary .md-sidebar__scrollwrap {
+        margin-left: .6rem;
+    }
+}
+
+/* menu on small screens */
+@media screen and (max-width: 76.234375em) {
+    .md-nav--primary .md-nav__title[for="__drawer"],
+    .md-nav--primary .md-nav__title[for="__drawer"] .md-nav__button {
+        background: var(--leather) url("background_red.jpg");
+    }
+
+    .md-nav--primary .md-nav__title {
+        background-color: var(--panel);
+        color: var(--parchment);
+    }
+
+    .md-nav__source {
+        background-color: var(--panel);
+    }
+}
+
+/* Text */
+
+.md-typeset {
+    line-height: 1.65;
+}
+
+/* keeps lines readable on pages without navigation */
+.md-content .md-typeset :is(p, ul, ol, blockquote) {
+    max-width: 42rem;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+    color: var(--parchment);
+    font-family: var(--title-font);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.md-typeset h1 {
+    margin-bottom: 1.4rem;
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+}
+
+.md-typeset h2 {
+    margin: 2.4rem 0 .8rem;
+    font-size: 1.5rem;
+}
+
+.md-typeset h3 {
+    margin: 1.9rem 0 .7rem;
+    font-size: 1.2rem;
+}
+
+.md-typeset h4 {
+    color: var(--gold);
+    font-size: .85rem;
+    font-weight: 500;
+}
+
+.md-typeset h5,
+.md-typeset h6 {
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: none;
+}
+
+.md-content a:not([class]),
+.md-typeset .headerlink:hover {
+    text-decoration-color: rgb(238 199 111 / .4);
+}
+
+.md-content p a:not([class]),
+.md-content li a:not([class]) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+}
+
+.md-content a:not([class]):hover {
+    color: #fbe6a4;
+    text-decoration-color: currentColor;
+}
+
+[dir="ltr"] .md-typeset blockquote {
+    margin-inline: 0;
+    padding: .1rem 1rem;
+    border-left: 2px solid var(--line);
+    color: var(--md-typeset-color);
+}
+
+/* questions in the FAQ, with an answer as quote */
+[dir="ltr"] .md-typeset ul:has(+ blockquote) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+[dir="ltr"] .md-typeset ul:has(+ blockquote) > li {
+    margin: 1.8rem 0 .3rem;
+    color: var(--parchment);
+    font-family: var(--title-font);
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.md-typeset hr {
+    border-bottom-color: var(--line);
+}
+
+/* Code */
+
+.md-typeset code {
+    border-radius: .2rem;
+}
+
+.md-typeset :not(pre) > code {
+    padding: .1em .35em;
+    overflow-wrap: anywhere;
+}
+
+.md-typeset pre > code,
+.md-typeset .highlighttable {
+    border-radius: .4rem;
+}
+
+.md-typeset .highlight :is(.linenos, .linenodiv) {
+    color: var(--md-default-fg-color--lighter);
+}
+
+/* plain HTML in documentation of the game */
+.md-typeset pre:not(:has(code)):not([id]) {
+    padding: .8em 1.2em;
+    overflow-x: auto;
+    border-radius: .4rem;
+    background: var(--panel);
+    font-size: .85em;
+}
+
+/* code blocks in lists must not be wider than the page */
+.md-typeset .highlight,
+.md-typeset .highlighttable,
+.md-typeset .highlighttable :is(tbody, td.code) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Tables */
+
+.md-typeset table:not([class]) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: .7rem;
+}
+
+.md-typeset table:not([class]) th {
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-weight: 500;
+    vertical-align: bottom;
+    white-space: nowrap; /* otherwise icon for sorting may be below the text */
+}
+
+.md-typeset table:not([class]) td {
+    border-top-color: rgb(238 199 111 / .12);
+    vertical-align: middle;
+}
+
+.md-typeset table:not([class]) :is(th, td):first-child {
+    padding-left: .2rem;
+}
+
+/* Images and buttons */
+
+.md-typeset :is(p, figure) > a.glightbox > img {
+    border-radius: .3rem;
+}
+
+.md-typeset .md-button {
+    border: 1px solid var(--line);
+    border-radius: .3rem;
+    color: var(--parchment);
+    font-weight: 500;
+}
+
+.md-typeset .md-button:is(:hover, :focus) {
+    border-color: var(--gold);
+    background: none;
+    color: var(--gold);
+}
+
+.md-typeset .md-button--primary,
+.md-typeset .md-button--primary:is(:hover, :focus) {
+    border-color: transparent;
+    background: linear-gradient(170deg, #fbe6a4, #e0a64c);
+    color: #2a1506;
 }

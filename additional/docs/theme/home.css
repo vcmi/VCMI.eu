@@ -1,12 +1,7 @@
-/* Home page, also used by the lobby page. All rules are limited to .home, since instant navigation may keep this file loaded on other pages */
+/* Home page, also used by the lobby page. All rules are limited to .home, since instant navigation may keep this file loaded on other pages.
+   Colors are defined in extra.css */
 
 .home {
-    --ground: #160c08;
-    --leather: #4d0b0b;
-    --parchment: #f3e7cf;
-    --muted: #c9b79b;
-    --gold: #eec76f;
-    --line: rgb(238 199 111 / .22);
     --gutter: max(16px, 5vw);
     --width: 59.4rem; /* same as header */
 
@@ -25,7 +20,7 @@
 .home h1,
 .home h2 {
     margin: 0;
-    font-family: Marcellus, "Times New Roman", serif;
+    font-family: var(--title-font);
     font-weight: 400;
     line-height: 1.08;
     text-wrap: balance;
@@ -259,7 +254,7 @@
 .home-stats dd {
     margin: 0;
     color: var(--gold);
-    font-family: Marcellus, "Times New Roman", serif;
+    font-family: var(--title-font);
     font-size: clamp(28px, 3vw, 42px);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
