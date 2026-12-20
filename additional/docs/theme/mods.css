@@ -247,130 +247,7 @@
     cursor: pointer;
 }
 
-/* Header of a mod */
-
-.mod-header {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    background: linear-gradient(120deg, #3a1a10, var(--ground) 65%);
-}
-
-.mod-header__cover {
-    position: absolute;
-    inset: 0 0 0 auto;
-    z-index: -1;
-    width: 72%;
-    height: 100%;
-    object-fit: cover;
-    mask-image: linear-gradient(90deg, transparent, #000 55%);
-}
-
-.mod-header--cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, var(--ground) 20%, rgb(22 12 8 / .55) 55%, rgb(22 12 8 / .05)), linear-gradient(transparent 70%, rgb(22 12 8 / .6));
-}
-
-.mod-header__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    width: 100%;
-    max-width: calc(var(--width) + 2 * var(--gutter));
-    min-height: 340px;
-    margin: 0 auto;
-    padding: 34px var(--gutter) 40px;
-}
-
-.mod-header__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-    color: var(--muted);
-    font-size: 15px;
-}
-
-.mod-header__back:hover {
-    color: var(--gold);
-}
-
-.mod-header h1 {
-    max-width: 13em;
-    font-size: clamp(32px, 4.4vw, 56px);
-    overflow-wrap: anywhere;
-}
-
-.mod-header p {
-    max-width: 30em;
-    margin-top: 12px;
-    color: var(--parchment);
-}
-
-.mod-header__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 36px;
-    margin: 24px 0 0;
-}
-
-.mod-header__facts dt {
-    color: var(--muted);
-    font-size: 14px;
-}
-
-.mod-header__facts dd {
-    margin: 0;
-    font-weight: 500;
-}
-
-.mod-header .home-actions {
-    margin-top: 26px;
-}
-
-/* Content of a mod. Name is already part of the header */
-
-.mod-header ~ .md-main .md-path,
-.mod-header ~ .md-main .md-typeset > h1:first-of-type,
-.mod-header ~ .md-main .md-content__button {
-    display: none;
-}
-
-.mod-header ~ .md-main .md-typeset > p:first-of-type {
-    margin-top: 0;
-}
-
-.md-typeset .mod-screenshots {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-    gap: 14px;
-}
-
-.md-typeset .mod-screenshots a,
-.md-typeset .mod-town a {
-    display: block;
-    overflow: hidden;
-    border-radius: 6px;
-    box-shadow: 0 0 0 1px var(--line);
-}
-
-.md-typeset .mod-screenshots img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
-    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
-}
-
-.md-typeset .mod-screenshots a:hover img {
-    transform: scale(1.05);
-}
+/* Content of a mod */
 
 .mod-details {
     display: block;
@@ -754,52 +631,6 @@
         padding-top: 8px;
     }
 
-    .mod-header__cover {
-        inset: 0 0 auto;
-        width: 100%;
-        height: 230px;
-        mask-image: linear-gradient(#000 45%, transparent);
-    }
-
-    .mod-header--cover::after {
-        display: none;
-    }
-
-    .mod-header--cover .mod-header__inner {
-        padding-top: 190px;
-    }
-
-    .mod-header__inner {
-        min-height: 0;
-        padding-top: 24px;
-    }
-
-    .mod-header--cover .mod-header__back {
-        position: absolute;
-        top: 14px;
-        padding: 5px 12px;
-        border-radius: 16px;
-        background: rgb(22 12 8 / .75);
-        color: var(--parchment);
-    }
-
-    /* screenshots are in a row that can be moved sideways */
-    .md-typeset .mod-screenshots {
-        grid-auto-columns: 82%;
-        grid-auto-flow: column;
-        grid-template-columns: none;
-        margin-inline: -.8rem;
-        padding: 2px .8rem;
-        overflow-x: auto;
-        scroll-padding: .8rem;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-    }
-
-    .mod-screenshots > div {
-        scroll-snap-align: start;
-    }
-
     .mod-creatures {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
@@ -815,7 +646,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .md-typeset :is(.mod-creature__stage, .mod-screenshots) img {
+    .md-typeset .mod-creature__stage img {
         transition: none;
     }
 }

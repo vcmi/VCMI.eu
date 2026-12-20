@@ -1,0 +1,114 @@
+/* Page about the project, in addition to home.css */
+
+.about-header {
+    background: none;
+}
+
+.about-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgb(22 12 8 / .84) 10%, rgb(22 12 8 / .62) 42%, rgb(22 12 8 / .3)),
+        url("../img/main/hero_background.webp") center / cover;
+}
+
+.about-header .page-header__inner {
+    flex-direction: row;
+    gap: 5vw;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.about-header__text {
+    flex: 1 1 auto;
+}
+
+.about-header .about-header__text p {
+    max-width: 33em;
+    font-size: 19px;
+}
+
+.about-header img {
+    flex: none;
+    width: min(26vw, 300px);
+    height: auto;
+}
+
+/* Features as tiles */
+
+.md-typeset .about-features ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 14px;
+    max-width: none;
+    margin: 1em 0;
+    padding: 0;
+    list-style: none;
+}
+
+[dir="ltr"] .md-typeset .about-features li {
+    margin: 0;
+    padding: 18px 20px;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--parchment);
+    line-height: 1.5;
+}
+
+/* Questions are next to their answers */
+
+.about-header ~ .md-main article {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 0 36px;
+}
+
+.about-header ~ .md-main article > * {
+    grid-column: 1 / -1;
+}
+
+/* element of the theme for floats */
+.about-header ~ .md-main article::before {
+    display: none;
+}
+
+.about-header ~ .md-main article > h2 {
+    margin-bottom: .9rem;
+}
+
+.about-header ~ .md-main article > h3 {
+    grid-column: 1;
+    margin: 0;
+    padding: 17px 0;
+    border-top: 1px solid var(--line);
+    font-size: .98rem;
+    line-height: 1.35;
+}
+
+.about-header ~ .md-main article > h3 + p {
+    grid-column: 2;
+    margin: 0;
+    padding: 17px 0;
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+    .about-header img {
+        display: none;
+    }
+
+    .about-header ~ .md-main article {
+        display: block;
+    }
+
+    .about-header ~ .md-main article > h3 {
+        padding-bottom: 6px;
+    }
+
+    .about-header ~ .md-main article > h3 + p {
+        padding: 0 0 18px;
+        border: 0;
+    }
+}

@@ -1,11 +1,10 @@
 import io
 import os
-import re
 import shutil
 import tempfile
 import zipfile
 
-CHANGELOG_HEADER = "---\nhide:\n  - navigation\ntoc_depth: 2\n---\n\n# Changelog\n"
+from build_changelog import build_changelog
 
 def build_extract_main_repo(data):
     with tempfile.TemporaryDirectory() as tempdirname:
@@ -17,7 +16,5 @@ def build_extract_main_repo(data):
         shutil.copytree('additional/docs', 'docs', dirs_exist_ok=True)
         shutil.copytree('static', 'docs', dirs_exist_ok=True)
 
-        with open(os.path.join(repo, 'ChangeLog.md'), "r") as file:
-            changelog = re.sub(r"^# .*\n?", "", file.read(), flags=re.MULTILINE)
-        with open('docs/ChangeLog.md', "w") as file:
-            file.write(CHANGELOG_HEADER + changelog)
+        with open(os.path.join(repo, 'ChangeLog.md'), encoding="utf-8") as file:
+            build_changelog(file.read())

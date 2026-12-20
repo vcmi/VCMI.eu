@@ -3,9 +3,21 @@ categories:
   - Releases
   - Stable
 date: 2022-09-11
+cover: img/2022/09/vcminewterrain.jpg
+screenshots:
+  - img/screenshots/1.0.0/Highlands.png
+  - img/screenshots/1.0.0/Wastelands.png
+  - img/screenshots/1.0.0/whernewlandsmeet.png
+  - img/screenshots/1.0.0/Coldshadow island 5.png
+  - img/screenshots/1.0.0/newspells.png
+  - img/screenshots/1.0.0/newspells2.png
+  - img/screenshots/1.0.0/newskills.png
+  - img/screenshots/1.0.0/newartifacts.png
+  - img/screenshots/1.0.0/newwarmachines.png
+  - img/screenshots/1.0.0/Bonus Icons 2.png
 ---
 
-# VCMI 1.0.0 released"
+# VCMI 1.0.0 released
 
 ## We're happy to announce a new release!
  

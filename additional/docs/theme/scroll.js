@@ -1,6 +1,6 @@
 /* Shows that content continues at the side, since most systems only show scroll bars while the pointer is above them */
 (function () {
-    const SELECTOR = ".md-typeset__scrollwrap, .lobby-scroll, .mod-screenshots, .mods-types";
+    const SELECTOR = ".md-typeset__scrollwrap, .lobby-scroll, .screenshots, .mods-types";
     const FADE_WIDTH = 70;
     const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.590 16.580 13.170 12 8.590 7.410 10 6l6 6-6 6z"/></svg>';
 

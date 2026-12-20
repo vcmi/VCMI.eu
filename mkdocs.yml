@@ -4,6 +4,7 @@ plugins:
   - include_dir_to_nav
   - blog:
       authors: false
+      pagination_per_page: 25
   - patch-retry
   - privacy:
       concurrency: 1
@@ -45,8 +46,7 @@ nav:
   - Download: download.md
   - Changelog: ChangeLog.md
   - Mod Repository: Mod Repository
-  - FAQ: faq.md
-  - About: about.md
+  - About & FAQ: about.md
   - Players: players
   - Modders: modders
   - Translators: translators

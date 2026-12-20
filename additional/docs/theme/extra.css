@@ -219,21 +219,6 @@ body {
     color: var(--md-typeset-color);
 }
 
-/* questions in the FAQ, with an answer as quote */
-[dir="ltr"] .md-typeset ul:has(+ blockquote) {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-[dir="ltr"] .md-typeset ul:has(+ blockquote) > li {
-    margin: 1.8rem 0 .3rem;
-    color: var(--parchment);
-    font-family: var(--title-font);
-    font-size: 1rem;
-    line-height: 1.3;
-}
-
 .md-typeset hr {
     border-bottom-color: var(--line);
 }

@@ -1,0 +1,31 @@
+<div class="changelog" markdown>
+
+{% filter compact %}
+<nav class="changelog-series" aria-label="Versions">
+  {% for name, id in series.items() %}
+  <a href="#{{ id }}">{{ name }}</a>
+  {% endfor %}
+</nav>
+{% endfilter %}
+
+
+<div class="changelog-releases" markdown>
+
+{% for release in releases %}
+<details class="release{{ " release--major" if release.is_major }}"{{ " open" if loop.first }} markdown>
+<summary><h2 id="{{ release.id }}">{{ release.version }}</h2><span class="release__note">{{ release.note or ("since " ~ release.previous if release.previous else "") }}</span><span class="release__count">{{ release.count }} changes</span></summary>
+<div class="release__content" markdown>
+
+{% if release.post %}
+[Read the announcement]({{ release.post }}){ .home-link }
+
+{% endif %}
+{{ release.content | safe }}
+
+</div>
+</details>
+
+{% endfor %}
+</div>
+
+</div>

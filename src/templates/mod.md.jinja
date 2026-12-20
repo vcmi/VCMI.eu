@@ -91,7 +91,7 @@
 {{ heading("Screenshots", 2) }}
 
 {% filter compact %}
-<div class="mod-screenshots">
+<div class="screenshots">
   {% for name in screenshots %}
   <div><img src="{{ image(name) }}" alt="Screenshot {{ loop.index }}" loading="lazy"></div>
   {% endfor %}
