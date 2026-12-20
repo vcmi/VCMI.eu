@@ -16,7 +16,7 @@ Windows: installer for 64-bit (x64), 32-bit (x86) and ARM64, winget. macOS: Home
 
 ## Required files {#required-files}
 
-Original data files of Heroes III: Complete, for example from GOG.com.
+Original data files of Heroes III: Complete, available on GOG.com, Steam and in the Ubisoft Store. The HD Edition alone is not enough.
 
 ## Optional files {#optional-files}
 
