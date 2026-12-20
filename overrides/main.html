@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% block site_meta %}
+  {#- only the feed of new posts: the feed of updated posts has the same content, so feed readers would show posts twice -#}
+  {% set updated_feed %}<link rel="alternate" type="application/rss+xml" title="{{ lang.t('rss.updated') }}" href="{{ 'feed_rss_updated.xml' | url }}">{% endset %}
+  {{ super() | replace(updated_feed, "") }}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
   <link rel="icon" type="image/png" sizes="16x16" href="{{ 'img/icons/favicon-16x16.png' | url }}">

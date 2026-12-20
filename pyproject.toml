@@ -8,3 +8,4 @@ dependencies = [
 
 [project.entry-points."mkdocs.plugins"]
 patch-retry = "patch_retry:PatchRetryPlugin"
+news-feed = "news_feed:NewsFeedPlugin"
