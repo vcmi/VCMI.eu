@@ -92,8 +92,15 @@ extra:
       link: https://chatbot.vcmi.eu
       name: Chatbot
   generator: false
+# styles of all pages are loaded at once: instant navigation would show a page before styles that it adds itself
 extra_css:
   - theme/extra.css
+  - theme/home.css
+  - theme/lobby.css
+  - theme/download.css
+  - theme/mods.css
+  - theme/news.css
+  - theme/about.css
 extra_javascript:
   - https://unpkg.com/tablesort@5.8.0/dist/tablesort.min.js
   - theme/tablesort.js

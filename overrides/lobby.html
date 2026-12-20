@@ -6,8 +6,6 @@
 
 {% block tabs %}
 {{ super() }}
-<link rel="stylesheet" href="{{ 'theme/home.css' | url }}">
-<link rel="stylesheet" href="{{ 'theme/lobby.css' | url }}">
 
 <div class="home lobby"
   data-stats="{{ config.extra.api_url }}{{ config.extra.api_endpoint_stats }}"

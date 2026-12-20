@@ -74,8 +74,6 @@
 
 {% block tabs %}
 {{ super() }}
-<link rel="stylesheet" href="{{ 'theme/home.css' | url }}">
-<link rel="stylesheet" href="{{ 'theme/download.css' | url }}">
 
 <div class="home download" data-release="https://api.github.com/repos/{{ config.repo_url.split('github.com/')[1] }}/releases/latest">
   <section class="home-hero download-hero">

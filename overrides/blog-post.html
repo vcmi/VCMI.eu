@@ -6,8 +6,6 @@
 
 {% block tabs %}
 {{ super() }}
-<link rel="stylesheet" href="{{ 'theme/home.css' | url }}">
-<link rel="stylesheet" href="{{ 'theme/news.css' | url }}">
 
 <div class="home page-header page-header--post{{ ' page-header--cover' if page.meta.cover }}">
   {% if page.meta.cover %}

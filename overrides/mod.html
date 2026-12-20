@@ -7,8 +7,6 @@
 {% block tabs %}
 {{ super() }}
 {% set mod = page.meta.mod %}
-<link rel="stylesheet" href="{{ 'theme/home.css' | url }}">
-<link rel="stylesheet" href="{{ 'theme/mods.css' | url }}">
 
 <div class="home page-header{{ ' page-header--cover' if mod.cover }}">
   {% if mod.cover %}
