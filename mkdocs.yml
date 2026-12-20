@@ -87,6 +87,7 @@ extra_css:
 extra_javascript:
   - https://unpkg.com/tablesort@5.8.0/dist/tablesort.min.js
   - theme/tablesort.js
+  - theme/scroll.js
 copyright: >
   <style>.do-cr{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;}@media(max-width:600px){.do-cr{flex-wrap:wrap;}}</style>
   <div class="do-cr">
@@ -110,6 +111,7 @@ markdown_extensions:
       anchor_linenums: true
       line_spans: __span
       linenums: true
+      linenums_style: pymdownx-inline # allows to wrap long lines
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets

@@ -5,7 +5,6 @@
     --gutter: max(16px, 5vw);
     --width: 59.4rem; /* same as header */
 
-    background: var(--ground);
     color: var(--parchment);
     font-size: 17px;
     line-height: 1.6;
@@ -53,9 +52,9 @@
     fill: currentColor;
 }
 
-/* Empty, since the page has no regular content. It must not be hidden, since the theme uses its position
+/* Empty, except for pages of mods. It must not be hidden, since the theme uses its position
    to decide whether the page is scrolled and the header needs a shadow */
-.home ~ .md-main {
+.home:not(.mod-header) ~ .md-main {
     flex-grow: 0;
     height: 0;
     overflow: hidden;
@@ -136,15 +135,7 @@
         linear-gradient(90deg, rgb(22 12 8 / .84) 10%, rgb(22 12 8 / .62) 42%, rgb(22 12 8 / .2) 70%, rgb(22 12 8 / .42)),
         url("../img/main/hero_background.webp") center / cover;
     animation: home-drift 40s ease-in-out infinite alternate;
-}
-
-.home-hero::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    z-index: -2;
-    height: 35%;
-    background: linear-gradient(transparent, var(--ground));
+    mask-image: linear-gradient(#000 62%, transparent 96%);
 }
 
 @keyframes home-drift {
