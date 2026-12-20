@@ -14,13 +14,13 @@
   {% if ns.target %}
     {% set target = ns.target | url %}
     <div class="docs-version">
+      {% if is_develop %}
+        <p>May describe features that are not released yet</p>
+      {% endif %}
       <div class="docs-version__switch" role="group" aria-label="Version of the documentation">
         <a href="{{ target if is_develop else '#' }}"{% if not is_develop %} aria-current="page"{% endif %} title="Documentation of the latest release (master branch)">Release</a>
         <a href="{{ target if not is_develop else '#' }}"{% if is_develop %} aria-current="page"{% endif %} title="Documentation of the development version (develop branch)">Development</a>
       </div>
-      {% if is_develop %}
-        <p>Documentation of the development version. It may describe features that are not released yet.</p>
-      {% endif %}
     </div>
   {% endif %}
 {% endif %}

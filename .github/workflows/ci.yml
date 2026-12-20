@@ -12,8 +12,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      VCMI_BRANCH: develop # until VCMI 1.8 is released: vcmiserver of 1.7 can not export the configuration of mods
     steps:
       - uses: actions/checkout@v4
       - name: Configure Git Credentials
@@ -32,7 +30,15 @@ jobs:
             mkdocs-material-
       - name: Install system dependencies
         run: |
-          sudo add-apt-repository -y ppa:vcmi/${{ env.VCMI_BRANCH == 'master' && 'ppa' || 'vcmi-latest' }}
+          sudo add-apt-repository -y ppa:vcmi/ppa
+          # vcmiserver can export the configuration of mods since VCMI 1.8. Until it is released, the develop branch is used
+          if dpkg --compare-versions "$(apt-cache policy vcmi | awk '/Candidate:/ {print $2}')" ge 1.8; then
+            echo "VCMI_BRANCH=master" >> $GITHUB_ENV
+          else
+            sudo add-apt-repository -y --remove ppa:vcmi/ppa
+            sudo add-apt-repository -y ppa:vcmi/vcmi-latest
+            echo "VCMI_BRANCH=develop" >> $GITHUB_ENV
+          fi
           sudo apt-get update
           sudo apt-get install -y libjpeg-dev pngquant 7zip vcmi
       - run: pip install -r requirements.txt

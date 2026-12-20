@@ -384,12 +384,25 @@ body {
     display: none;
 }
 
-.docs-version {
+.md-path-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 16px;
-    margin: 0 0 1.2rem;
+}
+
+/* the switch moves to the next line if the breadcrumbs need the space */
+.md-path-bar .md-path {
+    flex: 1 1 auto;
+    max-width: 100%;
+}
+
+.docs-version {
+    display: flex;
+    flex-direction: column-reverse;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    margin: .6rem .8rem 0 auto;
 }
 
 .docs-version__switch {
@@ -421,5 +434,7 @@ body {
 .docs-version p {
     margin: 0;
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .62rem;
+    font-style: italic;
+    opacity: .75;
 }

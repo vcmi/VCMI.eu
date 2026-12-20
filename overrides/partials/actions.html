@@ -2,7 +2,7 @@
   {% if "content.action.edit" in features %}
     {% set path = page.url.removeprefix("develop/") %}
     {% if path.split("/")[0] in ["players", "modders", "translators", "developers"] %}
-      <a href="{{ page.edit_url | replace('/edit/master/docs/develop/', '/edit/develop/docs/') }}" title="{{ lang.t('action.edit') }}" class="md-content__button md-icon" rel="edit">
+      <a href="{{ page.edit_url | replace('/edit/develop/docs/develop/', '/edit/develop/docs/') }}" title="{{ lang.t('action.edit') }}" class="md-content__button md-icon" rel="edit">
         {% set icon = config.theme.icon.edit or "material/file-edit-outline" %}
         {% include ".icons/" ~ icon ~ ".svg" %}
       </a>
