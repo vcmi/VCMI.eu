@@ -106,10 +106,10 @@
 {% for submod in submods %}
 {% set level = 2 if submods | length == 1 else 3 %}
 {% if submods | length > 1 %}
-{{ heading(submod.name | e, 2) }}
+{{ heading(submod.name | markdown_text, 2) }}
 
 {% if submod.id != mod_id %}
-{{ submod.description }}
+{{ submod.summary | markdown_text }}
 {% endif %}
 {% endif %}
 
@@ -139,7 +139,7 @@
 {% filter compact %}
 <ul class="mod-parts">
   {% for part in optional_parts %}
-  <li><b>{{ part.name }}</b>{% if part.description %}<span>{{ part.description }}</span>{% endif %}</li>
+  <li><b>{{ part.name }}</b>{% if part.summary %}<span>{{ part.summary }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
 {% endfilter %}

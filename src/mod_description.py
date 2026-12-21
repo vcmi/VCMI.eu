@@ -78,11 +78,12 @@ def get_language_name(language):
 
 def get_languages(mod):
     """Returns IDs of the languages that the mod can be played in, e.g. ["english", "polish"]"""
-    return sorted({mod.get("language") or "english"} | {k for k, v in mod.items() if isinstance(v, dict) and "translations" in v})
+    language = mod.get("language") if isinstance(mod.get("language"), str) else "english"
+    return sorted({language} | {k for k, v in mod.items() if isinstance(v, dict) and "translations" in v})
 
 def get_translations(mod):
     """Returns progress in percent by language, or None if it is not known"""
-    translations = {get_language_name(k): v.get("progress") for k, v in mod.items() if isinstance(v, dict) and "translations" in v}
+    translations = {get_language_name(k): v.get("progress") if isinstance(v.get("progress"), (int, float)) else None for k, v in mod.items() if isinstance(v, dict) and "translations" in v}
     return dict(sorted(translations.items(), key=lambda x: (-(x[1] or 0), x[0])))
 
 def parse_version(text):

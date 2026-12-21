@@ -64,7 +64,7 @@ def build_mod_pages(mods, mod_repo, images):
     """Returns results of build_mod_page by mod ID"""
     pages = {}
     # mods that are kept on disk since other mods need them
-    dependencies = {x.lower().split(".")[0] for mod in mods.values() for x in mod.get("depends") or []}
+    dependencies = {x.lower().split(".")[0] for mod in mods.values() for x in mod.get("depends") or [] if isinstance(x, str)}
 
     with tempfile.TemporaryDirectory() as tempdirname:
         mods_path = os.path.join(tempdirname, "mods")
@@ -100,11 +100,13 @@ def main(selected_ids):
     log.info('Create mod pages')
     images = ImageStore(os.path.join(CACHE_PATH, "images"), "docs")
     pages = build_mod_pages(mods, mod_repo, images)
-    build_mod_overview(mods, pages, images)
-    build_mod_graph(mod_repo, pages)
+    # mods without page are not linked
+    published = {k: v for k, v in mods.items() if pages[k]["has_page"]}
+    build_mod_overview(published, pages, images)
+    build_mod_graph(mod_repo, {k: pages[k] for k in published})
     if not selected_ids:
         images.remove_unpublished()
-    write_mod_index(mods)
+    write_mod_index(published)
     failed_mods = [x for x in selected_mods if x not in mods or not pages[x]["is_complete"]]
     log.info('finished')
 

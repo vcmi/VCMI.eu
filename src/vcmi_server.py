@@ -41,9 +41,9 @@ class VcmiServer:
         subprocess.run(["7z", "x", "-y", "-o" + data_path, archive], check=True, stdout=subprocess.DEVNULL)
 
     def get_version(self):
-        """Returns version of the release, e.g. 1.8.0"""
+        """Returns version including the build, e.g. 1.8.0.2738451, which changes with every daily build"""
         output = subprocess.run([self.__executable, "--version"], check=True, env=self.__get_environment(), capture_output=True, text=True, timeout=TIMEOUT_SECONDS).stdout
-        return re.search(r"\d+\.\d+\.\d+", output)[0]
+        return re.search(r"\d+(\.\d+)+", output)[0]
 
     def __get_environment(self):
         return os.environ | {f"XDG_{x.upper()}_HOME": os.path.join(self.__directory, x) for x in ["data", "config", "cache"]}

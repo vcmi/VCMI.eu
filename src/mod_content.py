@@ -1,9 +1,12 @@
-"""Converts exported game objects of mods into data that is shown on their pages"""
+"""Reads the mods and their submods, and converts exported game objects into data that is shown on their pages"""
 import logging
 import re
 
 from markupsafe import escape
 from PIL import Image
+
+from helper import get_mod_description
+from mod_media import ModMedia
 
 log = logging.getLogger('VCMI')
 
@@ -168,3 +171,33 @@ class ContentReader:
                 canvas.paste(img, (x, y), img)
         box = canvas.getbbox()
         return canvas.crop(box) if box else None
+
+def get_submods(mod_id, mod, storage, server, images, cache):
+    """Returns the mod and its submods with their content, and whether all objects were read"""
+    submods = cache.load(mod_id + ".content")
+    if submods is not None:
+        return submods, True
+
+    dependencies = storage.get_dependencies(mod_id)
+    root_ids = [mod_id] + sorted({x.split(".")[0] for x in dependencies} - {mod_id})
+    submods, is_complete = read_submods(mod_id, mod, root_ids, dependencies, storage, server, images)
+    if is_complete:
+        cache.store(mod_id + ".content", root_ids, submods)
+    return submods, is_complete
+
+def read_submods(mod_id, mod, root_ids, dependencies, storage, server, images):
+    states = {x: True for x in dependencies} | {x: False for x in storage.get_conflicting_submods(mod_id, dependencies)}
+    # VCMI only loads translations into language of the game
+    language = mod.get("language", "english") if mod["modType"] == "Translation" else "english"
+    config = server.export(mod_id, {x: storage.get_path(x) for x in root_ids}, states, language)
+    media = ModMedia({k: v for x in root_ids for k, v in storage.get_mods(x).items()})
+
+    submods = []
+    is_complete = True
+    for submod_id, path in storage.get_mods(mod_id).items():
+        log.info('read content of ' + submod_id)
+        submod = storage.get_mod_config(path)
+        reader = ContentReader(submod_id, config.get(submod_id, {}), media, images)
+        submods.append({"id": submod_id, "name": submod["name"], "description": get_mod_description(submod), "content": reader.read()})
+        is_complete = is_complete and not reader.has_errors
+    return submods, is_complete

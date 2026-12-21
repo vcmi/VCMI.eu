@@ -32,7 +32,8 @@ jobs:
         run: |
           sudo add-apt-repository -y ppa:vcmi/ppa
           # vcmiserver can export the configuration of mods since VCMI 1.8. Until it is released, the develop branch is used
-          if dpkg --compare-versions "$(apt-cache policy vcmi | awk '/Candidate:/ {print $2}')" ge 1.8; then
+          version=$(apt-cache policy vcmi | awk '/Candidate:/ {print $2}')
+          if [ -n "$version" ] && [ "$version" != "(none)" ] && dpkg --compare-versions "$version" ge 1.8; then
             echo "VCMI_BRANCH=master" >> $GITHUB_ENV
           else
             sudo add-apt-repository -y --remove ppa:vcmi/ppa

@@ -1,8 +1,11 @@
+import html
 import io
 import os
 import shutil
 import tempfile
 import zipfile
+
+from mkdocs.structure.files import File
 
 from build_changelog import build_changelog
 from helper import download
@@ -30,6 +33,33 @@ def exclude_from_search(path):
                     file.seek(0)
                     file.write(text)
 
+REDIRECT = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url={url}">
+  <link rel="canonical" href="{url}">
+</head>
+<body>
+  <a href="{url}">{url}</a>
+</body>
+</html>
+"""
+
+def add_redirects(name):
+    """Addresses of pages that only exist in the documentation of another branch lead to it"""
+    root = os.path.join("docs", name)
+    for directory, _, filenames in os.walk(root):
+        for filename in filenames:
+            path = os.path.relpath(os.path.join(directory, filename), root)
+            # AGENTS.md is excluded in mkdocs.yml
+            if not filename.endswith(".md") or filename == "AGENTS.md" or os.path.exists(os.path.join("docs", path)):
+                continue
+            url = File(path, "docs", "site", True).url
+            os.makedirs(os.path.join("docs", url), exist_ok=True)
+            with open(os.path.join("docs", url, "index.html"), "w", encoding="utf-8") as file:
+                file.write(REDIRECT.format(url=html.escape("../" * url.count("/") + name + "/" + url)))
+
 def build_extract_main_repo(branch):
     """branch -- branch of VCMI whose changelog is shown"""
     with tempfile.TemporaryDirectory() as tempdirname:
@@ -39,6 +69,7 @@ def build_extract_main_repo(branch):
         for name in DOCS_BRANCHES[1:]:
             shutil.move(os.path.join(repos[name], 'docs'), os.path.join('docs', name))
             exclude_from_search(os.path.join('docs', name))
+            add_redirects(name)
         shutil.copytree('additional/docs', 'docs', dirs_exist_ok=True)
         shutil.copytree('static', 'docs', dirs_exist_ok=True)
 

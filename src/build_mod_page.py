@@ -2,10 +2,8 @@ import logging
 import os
 import re
 
-from helper import get_mod_description
-from mod_content import ContentReader
+from mod_content import get_submods
 from mod_description import get_authors, get_changelog, get_contact_url, get_description, get_page, get_repository_url, get_summary, get_translations
-from mod_media import ModMedia
 from templating import write_page
 
 MOD_PAGES_PATH = "docs/Mod Repository"
@@ -14,23 +12,29 @@ log = logging.getLogger('VCMI')
 
 def build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache):
     """Returns data for the overview: whether the page is complete, its thumbnail and number of objects"""
-    result = {"is_complete": False, "thumbnail": None, "counts": {}, "submods": []}
+    result = {"is_complete": False, "has_page": False, "thumbnail": None, "counts": {}, "submods": []}
+    submods, screenshots, cover = [], [], None
+    # the page is still useful without content, and other pages link to it
     try:
-        try:
-            submods, result["is_complete"] = get_submods(mod_id, mod, storage, server, images, cache)
-        except Exception:
-            log.exception('failed to read content of ' + mod_id)
-            submods = [] # page is still useful, and is linked from the overview
-
+        submods, result["is_complete"] = get_submods(mod_id, mod, storage, server, images, cache)
+    except Exception:
+        log.exception('failed to read content of ' + mod_id)
+    try:
         screenshots = get_screenshots(mod_id, mod, images, cache)
         cover = find_cover(mod, screenshots, submods)
         if cover is not None:
             result["thumbnail"] = images.save_thumbnail(images.load(cover))
+    except Exception:
+        log.exception('failed to read screenshots of ' + mod_id)
+        result["is_complete"] = False
+
+    try:
         add_anchors(submods)
-        result["submods"] = submods
         for submod in submods:
+            submod["summary"] = get_summary(submod) if submod["description"] else ""
             for content_type, objects in submod["content"].items():
                 result["counts"][content_type] = result["counts"].get(content_type, 0) + sum(not x.get("is_special") for x in objects)
+        result["submods"] = submods
 
         path = f"{MOD_PAGES_PATH}/{get_page(mod)}.md"
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -55,56 +59,27 @@ def build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache):
             submods=[x for x in submods if x["content"]],
             optional_parts=[x for x in submods if not x["content"] and x["id"] != mod_id],
             mod_id=mod_id,
-            dependencies=[get_link(x, mod_repo) for x in mod.get("depends") or []],
-            conflicts=[get_link(x, mod_repo) for x in mod.get("conflicts") or []],
+            dependencies=[get_link(x, mod_repo) for x in mod.get("depends") or [] if isinstance(x, str)],
+            conflicts=[get_link(x, mod_repo) for x in mod.get("conflicts") or [] if isinstance(x, str)],
             minimum_version=(mod.get("compatibility") or {}).get("min"),
             translations=get_translations(mod),
             changelog=get_changelog(mod),
             license={"name": mod.get("licenseName"), "url": mod.get("licenseURL") if (mod.get("licenseURL") or "").startswith("http") else None}
         )
+        result["has_page"] = True
     except Exception:
         log.exception('failed to build page of ' + mod_id)
         result["is_complete"] = False
     return result
 
-def get_submods(mod_id, mod, storage, server, images, cache):
-    """Returns the mod and its submods with their content, and whether all objects were read"""
-    submods = cache.load(mod_id + ".content")
-    if submods is not None:
-        return submods, True
-
-    dependencies = storage.get_dependencies(mod_id)
-    root_ids = [mod_id] + sorted({x.split(".")[0] for x in dependencies} - {mod_id})
-    submods, is_complete = read_submods(mod_id, mod, root_ids, dependencies, storage, server, images)
-    if is_complete:
-        cache.store(mod_id + ".content", root_ids, submods)
-    return submods, is_complete
-
-def read_submods(mod_id, mod, root_ids, dependencies, storage, server, images):
-    states = {x: True for x in dependencies} | {x: False for x in storage.get_conflicting_submods(mod_id, dependencies)}
-    # VCMI only loads translations into language of the game
-    language = mod.get("language", "english") if mod["modType"] == "Translation" else "english"
-    config = server.export(mod_id, {x: storage.get_path(x) for x in root_ids}, states, language)
-    media = ModMedia({k: v for x in root_ids for k, v in storage.get_mods(x).items()})
-
-    submods = []
-    is_complete = True
-    for submod_id, path in storage.get_mods(mod_id).items():
-        log.info('read content of ' + submod_id)
-        submod = storage.get_mod_config(path)
-        reader = ContentReader(submod_id, config.get(submod_id, {}), media, images)
-        submods.append({"id": submod_id, "name": submod["name"], "description": get_summary(submod) if get_mod_description(submod) else "", "content": reader.read()})
-        is_complete = is_complete and not reader.has_errors
-    return submods, is_complete
-
 def get_screenshots(mod_id, mod, images, cache):
     """Returns names of images. Those that could not be loaded before are tried again"""
     urls = mod.get("screenshots") or []
-    screenshots = cache.load(mod_id + ".screenshots") or {}
+    screenshots = cache.load_screenshots(mod_id) or {}
     missing = [x for x in urls if x not in screenshots]
     if missing:
         screenshots |= images.save_screenshots(missing)
-        cache.store(mod_id + ".screenshots", [mod_id], {x: screenshots[x] for x in urls if x in screenshots})
+        cache.store_screenshots(mod_id, {x: screenshots[x] for x in urls if x in screenshots})
     return [screenshots[x] for x in urls if x in screenshots]
 
 def add_anchors(submods):

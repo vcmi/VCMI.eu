@@ -11,7 +11,9 @@ log = logging.getLogger('VCMI')
 
 def get_mod_description(mod):
     # mods with external description.md have it stored as description in English
-    return (mod.get("english") or {}).get("description") or mod.get("description") or ""
+    english = mod.get("english")
+    description = (english.get("description") if isinstance(english, dict) else None) or mod.get("description")
+    return description if isinstance(description, str) else ""
 
 def load_vcmi_json(data):
     return json5.loads(data.decode("utf-8-sig"))
