@@ -46,9 +46,9 @@
 
         vec3 studio(vec3 d, float roughness) {
             float blur = .06 + roughness * .55;
-            vec3 color = mix(vec3(.16, .11, .09), vec3(.72, .68, .66), smoothstep(-.8, .8, d.y));
+            vec3 color = mix(vec3(.12, .12, .13), vec3(.74, .74, .76), smoothstep(-.8, .8, d.y));
             color += vec3(2.5, 2.4, 2.25) * softLight(d, vec3(-.6, .6, .9), .8, blur);
-            color += vec3(1.9, 1.0, .45) * softLight(d, vec3(.95, -.05, .25), .84, blur);
+            color += vec3(1.45, 1.38, 1.28) * softLight(d, vec3(.95, -.05, .25), .84, blur);
             color += vec3(.5, .58, .75) * softLight(d, vec3(-.9, -.35, .2), .86, blur);
             return color;
         }

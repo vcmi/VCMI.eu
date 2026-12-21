@@ -132,7 +132,7 @@
     inset: -4%;
     z-index: -2;
     background:
-        linear-gradient(90deg, rgb(22 12 8 / .84) 10%, rgb(22 12 8 / .62) 42%, rgb(22 12 8 / .2) 70%, rgb(22 12 8 / .42)),
+        linear-gradient(90deg, rgb(12 11 11 / .8) 10%, rgb(12 11 11 / .5) 42%, rgb(12 11 11 / .02) 70%, rgb(12 11 11 / .25)),
         url("../img/main/hero_background.webp") center / cover;
     animation: home-drift 40s ease-in-out infinite alternate;
     mask-image: linear-gradient(#000 62%, transparent 96%);
@@ -581,7 +581,7 @@
 
     .home-hero::before {
         background:
-            linear-gradient(rgb(22 12 8 / .25), rgb(22 12 8 / .82) 55%),
+            linear-gradient(rgb(12 11 11 / .2), rgb(12 11 11 / .8) 55%),
             url("../img/main/hero_background.webp") center / cover;
     }
 
