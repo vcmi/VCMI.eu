@@ -245,6 +245,11 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* wrapped lines must not run under the buttons for copying and selecting */
+.md-typeset pre:has(> .md-code__nav) > code {
+    padding-right: 4rem;
+}
+
 .md-typeset pre > code > span[id^="__span"] {
     display: block;
     position: relative;
@@ -413,7 +418,7 @@ body {
     background: var(--panel);
 }
 
-.docs-version__switch a {
+.docs-version__switch :is(a, span) {
     padding: 4px 14px;
     border-radius: 999px;
     color: var(--muted);
@@ -425,7 +430,7 @@ body {
     color: var(--parchment);
 }
 
-.docs-version__switch a[aria-current] {
+.docs-version__switch [aria-current] {
     background: var(--leather);
     color: var(--parchment);
     pointer-events: none;

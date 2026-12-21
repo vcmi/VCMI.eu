@@ -24,6 +24,8 @@
     const parameters = new URLSearchParams(location.search);
     const cache = {};
     let state = null;
+    let requested = null; // tab whose data is loaded
+    let modsQuery = location.search.includes("tab=") ? "" : location.search; // filters of the list of mods, which mods.js stores
 
     function create(name, className, text) {
         const element = document.createElement(name);
@@ -37,11 +39,7 @@
     function storeSelection() {
         const values = state ? { tab: state.type, view: state.view === state.defaultView ? "" : state.view, compare: state.compare.join(","), search: state.search, sort: state.sort === state.defaultSort ? "" : state.sort, order: state.descending === null ? "" : (state.descending ? "desc" : "asc"), ...state.filters } : {};
         const query = new URLSearchParams(Object.entries(values).filter(x => x[1] !== "" && x[1] !== undefined)).toString();
-        // filters of the list of mods are not kept if another tab is selected
-        if (state || !location.search.includes("tab="))
-            history.replaceState(history.state, "", location.pathname + (query && "?" + query));
-        else
-            history.replaceState(history.state, "", location.pathname);
+        history.replaceState(history.state, "", location.pathname + (state ? (query && "?" + query) : modsQuery));
     }
 
     async function load(type) {
@@ -61,6 +59,8 @@
 
     function compare(a, b) {
         const { sort, data } = state;
+        if (sort === "level" && !a.l !== !b.l)
+            return a.l ? -1 : 1; // objects without level, e.g. war machines, are listed last
         let result;
         if (sort === "name")
             result = a.n.localeCompare(b.n);
@@ -69,7 +69,7 @@
         else if (sort === "mod")
             result = data.mods[a.m].localeCompare(data.mods[b.m]);
         else if (sort === "level")
-            result = (a.l || 99) - (b.l || 99); // objects without level, e.g. war machines, are listed last
+            result = a.l - b.l;
         else
             result = statValue(a, sort) - statValue(b, sort);
         if (state.descending ?? (sort !== "name" && sort !== "mod" && sort !== "level" && sort !== "date"))
@@ -363,6 +363,7 @@
         state.elements.more.hidden = matches.length <= state.limit;
         state.elements.more.textContent = `Show ${Math.min(PAGE_SIZE, matches.length - state.limit)} more`;
         state.elements.sort.value = state.sort;
+        window.addScrollHints?.(panel);
         storeSelection();
     }
 
@@ -386,6 +387,9 @@
         for (const [field, name] of config.filters) {
             const values = [...new Set(state.data.items.flatMap(x => getValues(x, field)).filter(x => x !== "" && x !== null && x !== undefined && x !== 0))];
             values.sort((a, b) => typeof a === "number" ? a - b : String(a).localeCompare(String(b)));
+            // values of an old link that are not offered any more would filter invisibly
+            if (!values.map(String).includes(state.filters[field]))
+                state.filters[field] = "";
             if (values.length < 2)
                 continue;
             const select = create("select");
@@ -445,6 +449,9 @@
     }
 
     async function show(type) {
+        if (!state && type !== "mods" && !location.search.includes("tab="))
+            modsQuery = location.search;
+        requested = type;
         for (const tab of tabs.querySelectorAll("[data-tab]"))
             tab.ariaSelected = String(tab.dataset.tab === type);
         for (const element of page.querySelectorAll(".mods-panel"))
@@ -458,6 +465,9 @@
         panel.replaceChildren(create("p", "browser-count", "Loading …"));
         try {
             const data = await load(type);
+            // another tab was selected or the page was left while loading
+            if (requested !== type || !panel.isConnected)
+                return;
             const fromAddress = parameters.get("tab") === type;
             const sorts = Object.keys(TYPES[type].sorts);
             state = {
@@ -476,6 +486,8 @@
             render();
         } catch (error) {
             console.warn("Could not load " + type, error);
+            if (requested !== type)
+                return;
             panel.replaceChildren(create("p", "browser-count", "This list could not be loaded."));
         }
     }

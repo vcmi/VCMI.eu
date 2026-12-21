@@ -684,7 +684,8 @@
 
 @media (scripting: none) {
     .mods-tabs,
-    .mods-filter {
+    .mods-filter,
+    .mod-graph {
         display: none !important;
     }
 }

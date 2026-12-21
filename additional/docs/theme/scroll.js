@@ -40,10 +40,14 @@
             new ResizeObserver(update).observe(child);
     }
 
-    // called for every page, including those that are loaded by instant navigation. The theme wraps tables at the same time
-    document$.subscribe(() => requestAnimationFrame(() => {
-        for (const content of document.querySelectorAll(SELECTOR))
+    /** Adds hints to content that is created by scripts of a page */
+    function addHints(root) {
+        for (const content of root.querySelectorAll(SELECTOR))
             if (!content.classList.contains("scroll-hint__content"))
                 addHint(content);
-    }));
+    }
+    window.addScrollHints = addHints;
+
+    // called for every page, including those that are loaded by instant navigation. The theme wraps tables at the same time
+    document$.subscribe(() => requestAnimationFrame(() => addHints(document)));
 })();

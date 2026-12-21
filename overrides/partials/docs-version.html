@@ -7,7 +7,10 @@
   {% set other_section = other.removesuffix(path) ~ section ~ "/" %}
   {% set urls = nav.pages | map(attribute="url") | list %}
   {% set ns = namespace(target=other if other in urls else None) %}
-  {#- page does not exist in the other version: first page of its section -#}
+  {#- page does not exist in the other version: introduction of its section, or its first page -#}
+  {% if not ns.target and other_section ~ "Readme/" in urls %}
+    {% set ns.target = other_section ~ "Readme/" %}
+  {% endif %}
   {% for url in urls if not ns.target and url.startswith(other_section) %}
     {% set ns.target = url %}
   {% endfor %}
@@ -18,8 +21,8 @@
         <p>May describe features that are not released yet</p>
       {% endif %}
       <div class="docs-version__switch" role="group" aria-label="Version of the documentation">
-        <a href="{{ target if is_develop else '#' }}"{% if not is_develop %} aria-current="page"{% endif %} title="Documentation of the latest release (master branch)">Release</a>
-        <a href="{{ target if not is_develop else '#' }}"{% if is_develop %} aria-current="page"{% endif %} title="Documentation of the development version (develop branch)">Development</a>
+        {% if is_develop %}<a href="{{ target }}"{% else %}<span aria-current="page"{% endif %} title="Documentation of the latest release (master branch)">Release{{ "</a>" if is_develop else "</span>" }}
+        {% if not is_develop %}<a href="{{ target }}"{% else %}<span aria-current="page"{% endif %} title="Documentation of the development version (develop branch)">Development{{ "</span>" if is_develop else "</a>" }}
       </div>
     </div>
   {% endif %}

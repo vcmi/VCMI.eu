@@ -42,6 +42,10 @@
     const formatNumber = value => Math.round(value).toLocaleString("en");
     const formatPercent = share => share > 0 && share < .01 ? "<1%" : Math.round(share * 100) + "%";
     const formatHour = time => new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // the API writes offsets without colon, e.g. +0000, which Safari can not read
+    const parseTime = text => Date.parse(String(text).replace(/([+-]\d\d)(\d\d)$/, "$1:$2"));
+    // IDs come from game clients, e.g. "constructor" would find a property of every object
+    const getModInfo = id => Object.hasOwn(modIndex, id) ? modIndex[id] : null;
     const pluralize = (count, word) => `${formatNumber(count)} ${word}${count === 1 ? "" : "s"}`;
 
     function formatAge(milliseconds) {
@@ -62,12 +66,12 @@
 
     /** Returns IDs of used mods without their submods */
     function getMods(room) {
-        const ids = new Set((room.mods || []).map(x => x.modId.split(".")[0]));
+        const ids = new Set((Array.isArray(room.mods) ? room.mods : []).filter(x => typeof x?.modId === "string").map(x => x.modId.split(".")[0]));
         return [...ids].filter(x => !BUILT_IN_MODS.includes(x));
     }
 
     function getModName(id) {
-        const name = modIndex[id]?.name || id.replace(/[-_]/g, " ");
+        const name = getModInfo(id)?.name || id.replace(/[-_]/g, " ");
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
@@ -108,7 +112,7 @@
 
         const mods = getMods(room).sort((a, b) => popularMods.indexOf(a) - popularMods.indexOf(b)).map(getModName);
         const modText = mods.length > 2 ? `${mods.slice(0, 2).join(", ")} and ${pluralize(mods.length - 2, "more mod")}` : mods.join(", ") || "no mods";
-        const info = [`up to ${room.playerLimit} players`, "VCMI " + room.version, formatAge(Date.now() - Date.parse(room.createdAt)), modText].join(" · ");
+        const info = [`up to ${room.playerLimit} players`, "VCMI " + room.version, formatAge(Date.now() - parseTime(room.createdAt)), modText].join(" · ");
 
         element.append(iconElement, title, create("span", "lobby-room__status", label), create("span", "lobby-room__info", info));
         return element;
@@ -117,7 +121,7 @@
     function showRooms(rooms) {
         const order = Object.keys(ROOM_STATES);
         const active = rooms.filter(x => order.includes(x.status));
-        active.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || Date.parse(b.createdAt) - Date.parse(a.createdAt));
+        active.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || parseTime(b.createdAt) - parseTime(a.createdAt));
         const popularMods = countValues(rooms.flatMap(getMods)).map(x => x[0]);
         find("rooms").replaceChildren(...active.map(x => createRoom(x, popularMods)));
         find("no-open-rooms").hidden = active.some(x => x.status !== "busy");
@@ -160,7 +164,7 @@
     /** Returns complete hours that are covered by the rooms, and the current one */
     function groupByHour(rooms, isLimited) {
         const now = Date.now();
-        const oldest = isLimited ? Math.min(...rooms.map(x => Date.parse(x.createdAt))) : now - 24 * HOUR;
+        const oldest = isLimited ? Math.min(...rooms.map(x => parseTime(x.createdAt))) : now - 24 * HOUR;
         // hours of time zones with an offset of e.g. 30 minutes start at different times
         const offset = new Date().getTimezoneOffset() * 60000;
         const toHour = time => Math.floor((time - offset) / HOUR) * HOUR + offset;
@@ -169,7 +173,7 @@
         for (let time = toHour(oldest) + HOUR; time <= now; time += HOUR)
             result.push({ time, games: 0, cancelled: 0, isCurrent: time + HOUR > now });
         for (const room of rooms) {
-            const hour = result.find(x => x.time === toHour(Date.parse(room.createdAt)));
+            const hour = result.find(x => x.time === toHour(parseTime(room.createdAt)));
             if (hour && PLAYED_STATES.includes(room.status))
                 hour.games++;
             else if (hour && room.status === "cancelled")
@@ -265,7 +269,7 @@
         if (!total)
             return;
 
-        const covered = isLimited ? (Date.now() - Math.min(...rooms.map(x => Date.parse(x.createdAt)))) / HOUR : 24;
+        const covered = isLimited ? (Date.now() - Math.min(...rooms.map(x => parseTime(x.createdAt)))) / HOUR : 24;
         find("period").textContent = `Based on ${pluralize(total, "game")} of the last ${pluralize(Math.max(1, Math.round(covered)), "hour")}.`;
 
         hours = groupByHour(rooms, isLimited);
@@ -275,7 +279,7 @@
         const modPages = page.dataset.modPages.replace(/\/?$/, "/");
         showShares(find("mods"), countValues(games.flatMap(getMods)), total, {
             getName: getModName,
-            getUrl: id => modIndex[id] ? modPages + modIndex[id].page.split("/").map(encodeURIComponent).join("/") + "/" : null,
+            getUrl: id => getModInfo(id) ? modPages + getModInfo(id).page.split("/").map(encodeURIComponent).join("/") + "/" : null,
             hasOther: false // games use several mods, so a sum would count them repeatedly
         });
         showShares(find("versions"), countValues(games.map(x => x.version)), total, { getName: x => x });

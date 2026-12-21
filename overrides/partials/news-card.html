@@ -13,7 +13,7 @@
     <span class="news-card__text">
       <time datetime="{{ post.config.date.created }}">{{ post.config.date.created | date }}</time>
       <strong>{{ post.post.title }}</strong>
-      <span>{{ (post.content.split("</h1>") | last).split("</h2>") | last | striptags | truncate(340 if is_featured else 170) }}</span>
+      <span>{{ (post.content.split("</h1>") | last).split("</h2>") | last | striptags | truncate(340 if is_featured else 170) | e }}</span>
       {% if is_featured %}<span class="home-link">Continue reading</span>{% endif %}
     </span>
   </a>

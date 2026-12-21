@@ -316,6 +316,12 @@
         };
     }
 
+    /** Loads an image again that could not be loaded, e.g. while the device was offline */
+    function retryImage(image) {
+        if (!document.hidden && image.complete && !image.naturalWidth)
+            image.src = image.src;
+    }
+
     /** Returns false if the model can not be shown */
     async function start(hero) {
         const canvas = hero.querySelector("canvas");
@@ -332,14 +338,20 @@
         const response = await fetch(canvas.dataset.model);
         if (!response.ok)
             throw new Error("status " + response.status);
-        const drawShield = await createShield(gl, await response.arrayBuffer());
-        const drawEmbers = createEmbers(gl);
-        if (!canvas.isConnected)
+        const model = await response.arrayBuffer();
+        let drawShield = await createShield(gl, model);
+        let drawEmbers = createEmbers(gl);
+        if (!canvas.isConnected) {
+            gl.getExtension("WEBGL_lose_context")?.loseContext();
             return true;
+        }
 
         const controller = new AbortController();
         const rotate = createMotion(hero, handle, controller.signal);
         let isVisible = true;
+        let isLost = false;
+        let isStopped = false;
+        let navigation = null;
         let frame = 0;
         let previousTime = 0;
         let time = 0;
@@ -389,7 +401,7 @@
         }
 
         function schedule() {
-            if (!frame && isVisible && !document.hidden)
+            if (!frame && isVisible && !isLost && !document.hidden)
                 frame = requestAnimationFrame(draw);
         }
 
@@ -399,9 +411,13 @@
         }
 
         function stop() {
+            if (isStopped)
+                return;
+            isStopped = true;
             cancelAnimationFrame(frame);
             controller.abort();
             observer.disconnect();
+            navigation?.unsubscribe();
             hero.classList.remove("home-hero--3d");
             gl.getExtension("WEBGL_lose_context")?.loseContext();
         }
@@ -411,10 +427,36 @@
             resume();
         });
         observer.observe(canvas);
-        document.addEventListener("visibilitychange", resume, { signal: controller.signal });
-        canvas.addEventListener("webglcontextlost", () => {
-            stop();
+        // instant navigation also leaves the page while no frame is drawn, e.g. when the shield is scrolled out of view
+        navigation = window.document$?.subscribe(() => {
+            if (!canvas.isConnected)
+                stop();
+        });
+        document.addEventListener("visibilitychange", () => {
+            retryImage(image);
+            resume();
+        }, { signal: controller.signal });
+        // Android takes the context of pages in the background, and restores it when they are shown again
+        canvas.addEventListener("webglcontextlost", event => {
+            event.preventDefault();
+            isLost = true;
+            cancelAnimationFrame(frame);
+            frame = 0;
+            hero.classList.remove("home-hero--3d");
             hero.classList.add("home-hero--image");
+        }, { signal: controller.signal });
+        canvas.addEventListener("webglcontextrestored", async () => {
+            try {
+                drawShield = await createShield(gl, model);
+                drawEmbers = createEmbers(gl);
+            } catch (error) {
+                console.warn("Shield is shown as image:", error);
+                stop();
+                return;
+            }
+            isLost = false;
+            hero.classList.remove("home-hero--image");
+            resume();
         }, { signal: controller.signal });
         return true;
     }
@@ -426,7 +468,16 @@
         } catch (error) {
             console.warn("Shield is shown as image:", error);
         }
-        if (!isShown)
+        if (!isShown) {
             hero.classList.add("home-hero--image");
+            const image = hero.querySelector(".home-hero__shield img");
+            const onVisible = () => {
+                if (image.isConnected)
+                    retryImage(image);
+                else
+                    document.removeEventListener("visibilitychange", onVisible);
+            };
+            document.addEventListener("visibilitychange", onVisible);
+        }
     };
 })();
