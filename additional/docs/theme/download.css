@@ -68,6 +68,35 @@
     font-size: 15px;
 }
 
+/* Numbers of downloads, created by src/build_download_stats.py */
+
+.download-stats {
+    width: 100%;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter) 28px;
+}
+
+.download .download-stats__title {
+    margin: 0 0 10px;
+    color: var(--parchment);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.download-stats .home-stats {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    padding: 0;
+}
+
+.download-stats dt b {
+    display: block;
+    color: var(--parchment);
+    font-weight: 500;
+}
+
 /* Platforms */
 
 .download-section,

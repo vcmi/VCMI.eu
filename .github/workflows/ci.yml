@@ -51,6 +51,8 @@ jobs:
           restore-keys: |
             mods-
       - run: python3 src/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # for statistics of releases
       - uses: actions/cache/save@v4
         if: always() # mods that were already processed do not have to be downloaded again after a failure
         with:

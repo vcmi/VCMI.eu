@@ -6,6 +6,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
+from build_download_stats import build_download_stats
 from build_extract_main_repo import build_extract_main_repo
 from build_mod_graph import build_mod_graph
 from build_mod_overview import build_mod_overview
@@ -97,6 +98,7 @@ def main(selected_ids):
 
     log.info('Create main page')
     build_extract_main_repo(VCMI_BRANCH)
+    build_download_stats()
     log.info('Create mod pages')
     images = ImageStore(os.path.join(CACHE_PATH, "images"), "docs")
     pages = build_mod_pages(mods, mod_repo, images)

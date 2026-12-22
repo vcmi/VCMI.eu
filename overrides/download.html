@@ -91,6 +91,16 @@
       </div>
       <img class="download-shield" src="{{ 'img/main/shield.webp' | url }}" width="1000" height="1000" alt="" draggable="false">
     </div>
+    {% if page.meta.stats %}
+    <div class="download-stats">
+      <p class="download-stats__title">Downloads so far</p>
+      <dl class="home-stats">
+        {% for source in page.meta.stats %}
+        <div><dd>{{ source.value | e }}</dd><dt><b>{{ source.name | e }}</b>{{ source.description | e }}</dt></div>
+        {% endfor %}
+      </dl>
+    </div>
+    {% endif %}
   </section>
 
   <section class="download-section" id="help">
