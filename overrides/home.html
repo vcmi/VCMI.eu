@@ -1,4 +1,4 @@
-<!-- Home page. Styles are in theme/home.css, scripts in theme/home.js and theme/shield.js -->
+<!-- Home page. Styles are in theme/home.css, scripts in theme/home.js -->
 
 {% extends "main.html" %}
 
@@ -15,7 +15,6 @@
 
 <div class="home">
   <section class="home-hero">
-    <canvas class="home-hero__canvas" data-model="assets/shield.glb" aria-hidden="true"></canvas>
     <div class="home-hero__inner">
       <div class="home-hero__text">
         <h1>Heroes III, open and extended</h1>
@@ -31,12 +30,14 @@
         <img src="img/main/shield.webp" width="1000" height="1000" alt="VCMI logo" draggable="false">
       </div>
     </div>
-    <dl class="home-stats home-stats--loading" data-url="{{ config.extra.api_url }}{{ config.extra.api_endpoint_stats }}">
-      <div><dd data-stat="onlinePlayersCount.current">0</dd><dt>players online</dt></div>
-      <div><dd data-stat="gameCount.current">0</dd><dt>games running</dt></div>
-      <div><dd data-stat="gameCount.lastDay">0</dd><dt>games in the last 24 hours</dt></div>
-      <div><dd data-stat="registeredPlayersCount.total">0</dd><dt>registered players</dt></div>
-    </dl>
+    <div class="home-lobby home-lobby--loading" data-url="{{ config.extra.api_url }}{{ config.extra.api_endpoint_stats }}">
+      <p class="home-lobby__title">Live from the online multiplayer lobby</p>
+      <dl class="home-stats">
+        <div><dd data-stat="onlinePlayersCount.current">0</dd><dt>players online</dt></div>
+        <div><dd data-stat="gameCount.current">0</dd><dt>games running</dt></div>
+        <div><dd data-stat="gameCount.lastDay">0</dd><dt>games in the last 24 hours</dt></div>
+      </dl>
+    </div>
   </section>
 
   <section class="home-features">

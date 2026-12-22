@@ -20,11 +20,10 @@ mkdocs serve
 
 # How to update the shield on the home page
 
-The 3D model and its fallback image are created from `tools/vcmi-shield-v3.blend` (requires Blender 5.0 or newer):
+The image is rendered from `tools/vcmi-shield-v3.blend` (requires Blender 5.0 or newer):
 
 ```sh
 mkdir output
 blender -b --factory-startup tools/vcmi-shield-v3.blend -P tools/build_shield.py -- "$PWD/output"
-mv output/shield.glb static/assets/
 mv output/shield.webp static/img/main/
 ```

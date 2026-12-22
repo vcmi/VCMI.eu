@@ -24,19 +24,5 @@
         }
     }
 
-    /** Animates number in element from zero */
-    function countUp(element, value) {
-        const duration = reducedMotion ? 0 : 1200;
-        const start = performance.now();
-
-        function update(now) {
-            const progress = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-            element.textContent = Math.round(value * (1 - (1 - progress) ** 3)).toLocaleString("en");
-            if (progress < 1)
-                requestAnimationFrame(update);
-        }
-        update(start);
-    }
-
-    window.vcmiHome = { revealOnScroll, countUp };
+    window.vcmiHome = { revealOnScroll };
 })();

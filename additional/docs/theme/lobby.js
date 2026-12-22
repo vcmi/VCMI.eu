@@ -12,7 +12,7 @@
         busy: { label: "Playing", icon: "M6.920 5H5l9 9 1-.94m4.960 6.060-.84.840a.996.996 0 0 1-1.410 0l-3.120-3.120-2.680 2.660-1.410-1.410 1.420-1.420L3 7.750V3h4.750l8.920 8.920 1.420-1.420 1.410 1.410-2.670 2.670 3.120 3.120c.4.400.4 1.030.01 1.420" }
     };
 
-    const { countUp, revealOnScroll } = window.vcmiHome;
+    const { revealOnScroll } = window.vcmiHome;
     const page = document.querySelector(".lobby");
     const status = page.querySelector(".lobby-status");
     const tooltip = page.querySelector(".lobby-tooltip");
@@ -292,7 +292,7 @@
             const value = Number(target.dataset.stat.split(".").reduce((node, key) => node?.[key], stats));
             element.parentElement.hidden = !Number.isFinite(value);
             if (Number.isFinite(value))
-                countUp(target, value);
+                target.textContent = value.toLocaleString("en");
         }
         page.querySelector(".home-stats").classList.remove("home-stats--loading");
 
