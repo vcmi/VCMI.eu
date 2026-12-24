@@ -3,6 +3,10 @@ categories:
   - Releases
   - Stable
 date: 2023-08-04
+cover: img/screenshots/1.3.0/Castle Siege.jpg
+screenshots:
+  - img/screenshots/1.3.0/Castle Siege.jpg
+  - img/screenshots/1.3.0/Town Screen with Radial Menu.jpg
 ---
 
 # VCMI 1.3.0 released

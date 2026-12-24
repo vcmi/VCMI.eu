@@ -1,0 +1,58 @@
+{% macro mod_link(mod) %}{% if mod.url %}<a href="../{{ mod.url | urlencode }}">{{ mod.name }}</a>{% else %}<span class="mod-graph__missing">{{ mod.name }}</span>{% endif %}{% endmacro %}
+{% filter compact %}
+<div class="mod-graph" data-graph="{{ data }}">
+  <div class="mod-graph__toolbar mods-filter">
+    <label class="mods-search">{{ icon("material/magnify") }}<input type="search" placeholder="Find a mod" aria-label="Find a mod in the graph" autocomplete="off"></label>
+    <div class="mod-graph__legend" role="group" aria-label="Shown relations">
+      <label><input type="checkbox" value="requires" checked><svg viewBox="0 0 40 10" aria-hidden="true"><line class="mod-graph__link--requires" x1="2" y1="5" x2="38" y2="5"/></svg>Requires</label>
+      <label><input type="checkbox" value="optional"><svg viewBox="0 0 40 10" aria-hidden="true"><line class="mod-graph__link--optional" x1="2" y1="5" x2="38" y2="5"/></svg>Optional</label>
+      <label><input type="checkbox" value="conflicts"><svg viewBox="0 0 40 10" aria-hidden="true"><line class="mod-graph__link--conflicts" x1="2" y1="5" x2="38" y2="5"/></svg>Conflicts</label>
+    </div>
+    <label class="mod-graph__unrelated"><input type="checkbox" checked>Hide mods without lines</label>
+  </div>
+  <p class="mod-graph__info" aria-live="polite" data-hint="Arrows point to the mod that is needed. Point at a mod to show only its relations, click it to open its page.">Arrows point to the mod that is needed. Point at a mod to show only its relations, click it to open its page.</p>
+  <div class="mod-graph__canvas">
+    <svg class="mod-graph__svg" role="img" aria-label="Graph of the dependencies between mods. All relations are listed below."></svg>
+  </div>
+</div>
+{% endfilter %}
+
+## Most required mods
+
+{% filter compact %}
+<ol class="mod-graph__ranking">
+  {% for mod, count in most_required %}
+  <li>{{ mod_link(mod) }} <span>required by {{ count }} {{ "mod" if count == 1 else "mods" }}</span></li>
+  {% endfor %}
+</ol>
+{% endfilter %}
+
+## All relations
+
+{% set labels = {"requires": "Requires", "optional": "Optional", "conflicts": "Conflicts with"} %}
+{% filter compact %}
+<div class="mod-relations">
+  {% for row in rows %}
+  <article class="mod-relations__card" data-names="{{ ([row.mod.name] + row.relations.values() | sum(start=[]) | map(attribute="name") | list) | join(" ") | lower }}">
+    <h3>{{ mod_link(row.mod) }}</h3>
+    {% for kind, mods in row.relations.items() if mods %}
+    <div class="mod-relations__group mod-relations__group--{{ kind }}">
+      <span class="mod-relations__label">{{ labels[kind] }}</span>
+      <ul>
+        {% for mod in mods %}
+        <li>{{ mod_link(mod) }}
+          {% if mod.parts | length > 3 %}
+          <details><summary>{{ mod.parts | length }} parts</summary><span class="mod-graph__parts">{{ mod.parts | join(", ") }}</span></details>
+          {% elif mod.parts %}
+          <span class="mod-graph__parts">{{ mod.parts | join(", ") }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </article>
+  {% endfor %}
+</div>
+<p class="mod-relations__empty" hidden>No mod matches your search.</p>
+{% endfilter %}

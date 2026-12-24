@@ -3,6 +3,17 @@ categories:
   - Releases
   - Stable
 date: 2023-12-08
+cover: img/screenshots/1.4.0/Antagarich Burning Battle.jpg
+screenshots:
+  - img/screenshots/1.4.0/Antagarich Burning Battle.jpg
+  - img/screenshots/1.4.0/RMG2 small.jpg
+  - img/screenshots/1.4.0/New terrains - 4.jpg
+  - img/screenshots/1.4.0/Siege.jpg
+  - img/screenshots/1.4.0/Town and Unit.jpg
+  - img/screenshots/1.4.0/Big spellbook.jpg
+  - img/screenshots/1.4.0/Quick Hero Select Bastion.jpg
+  - img/screenshots/1.4.0/Turn options.jpg
+  - img/screenshots/1.4.0/Editor.jpg
 ---
 
 # VCMI 1.4.0 released

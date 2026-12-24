@@ -1,186 +1,108 @@
-import os
-import traceback
-
-from mdutils.mdutils import MdUtils
-from mdutils.tools import Html
-from mdutils.tools.Link import Inline
-from PIL import Image
-import re
 import logging
-log = logging.getLogger('LOGGER_NAME')
+import os
+import re
 
-from parse_mod import ModParser
-from helper import get_value_if_exists, url_ok
+from mod_content import get_submods
+from mod_description import get_authors, get_changelog, get_contact_url, get_description, get_page, get_repository_url, get_summary, get_translations
+from templating import write_page
 
-def build_mod_page(mod_repo, mod):
+MOD_PAGES_PATH = "docs/Mod Repository"
+
+log = logging.getLogger('VCMI')
+
+def build_mod_page(mod_id, mod, mod_repo, storage, server, images, cache):
+    """Returns data for the overview: whether the page is complete, its thumbnail and number of objects"""
+    result = {"is_complete": False, "has_page": False, "thumbnail": None, "counts": {}, "submods": []}
+    submods, screenshots, cover = [], [], None
+    # the page is still useful without content, and other pages link to it
     try:
-        os.makedirs("docs/Mod Repository/" + mod["modType"], exist_ok=True)
-        mdMod = MdUtils(file_name='docs/Mod Repository/' + mod["modType"] + '/' + mod["name"])
+        submods, result["is_complete"] = get_submods(mod_id, mod, storage, server, images, cache)
+    except Exception:
+        log.exception('failed to read content of ' + mod_id)
+    try:
+        screenshots = get_screenshots(mod_id, mod, images, cache)
+        cover = find_cover(mod, screenshots, submods)
+        if cover is not None:
+            result["thumbnail"] = images.save_thumbnail(images.load(cover))
+    except Exception:
+        log.exception('failed to read screenshots of ' + mod_id)
+        result["is_complete"] = False
 
-        mdMod.new_header(level=1, title=mod["name"])
-        mdMod.new_header(level=2, title="Description")
-        if "description" in mod:
-            mdMod.new_line(re.sub(r"<[^>]*>", "", mod["description"].replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n").replace("<p", "\n<p")).replace("\n", "<br />"))
-        mdMod.new_header(level=2, title="Version")
-        mdMod.new_line(mod["version"])
-        if "author" in mod:
-            mdMod.new_header(level=2, title="Author")
-            mdMod.new_line(re.sub(r"<[^>]*>", "", mod["author"]))
-        if "contact" in mod:
-            mdMod.new_header(level=2, title="Contact")
-            mdMod.new_line(re.sub(r"<[^>]*>", "", mod["contact"]))
-        mdMod.new_header(level=2, title="Repository")
-        mdMod.new_line(Inline.new_link("/".join(mod_repo["download"].split("/")[:5]), text="View mod on GitHub"))
-        if "screenshots" in mod_repo:
-            mdMod.new_header(level=2, title="Screenshots")
-            mdMod.write('<p>')
-            for i, screenshot in enumerate(mod_repo["screenshots"]):
-                if url_ok(screenshot):
-                    mdMod.new_paragraph(Html.image(path=screenshot, size='100'))
-            mdMod.write('</p>')
+    try:
+        add_anchors(submods)
+        for submod in submods:
+            submod["summary"] = get_summary(submod) if submod["description"] else ""
+            for content_type, objects in submod["content"].items():
+                result["counts"][content_type] = result["counts"].get(content_type, 0) + sum(not x.get("is_special") for x in objects)
+        result["submods"] = submods
 
-        mdMod.new_header(level=2, title="Submods")
-        m = ModParser(mod_repo["download"])
-        for item in m.get_mods():
-            mdMod.new_header(level=3, title=item["data"]["name"])
-            create_creature_table(mdMod, item, m)
-            create_town_screen(mdMod, item, m)
-            create_puzzle_map(mdMod, item, m)
-            create_spell_table(mdMod, item, m)
-            create_artifact_table(mdMod, item, m)
-            create_hero_table(mdMod, item, m)
-        mdMod.create_md_file()
-    except Exception as e:
-        log.error('Error: ' + traceback.format_exc())
+        path = f"{MOD_PAGES_PATH}/{get_page(mod)}.md"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write_page(path, "mod.md.jinja", mod["name"], get_summary(mod), {
+            "template": "mod.html",
+            "hide": ["navigation"],
+            "mod": {
+                "type": mod["modType"],
+                "cover": images.publish(cover) if cover is not None else None,
+                "version": mod["version"],
+                "size": mod.get("downloadSize"),
+                "stars": mod.get("githubStars"),
+                "authors": get_authors(mod),
+                "repository": get_repository_url(mod),
+                "contact": get_contact_url(mod)
+            }
+        },
+            image=lambda x: "../../../" + images.publish(x),
+            name=mod["name"],
+            text=get_description(mod),
+            screenshots=screenshots,
+            submods=[x for x in submods if x["content"]],
+            optional_parts=[x for x in submods if not x["content"] and x["id"] != mod_id],
+            mod_id=mod_id,
+            dependencies=[get_link(x, mod_repo) for x in mod.get("depends") or [] if isinstance(x, str)],
+            conflicts=[get_link(x, mod_repo) for x in mod.get("conflicts") or [] if isinstance(x, str)],
+            minimum_version=(mod.get("compatibility") or {}).get("min"),
+            translations=get_translations(mod),
+            changelog=get_changelog(mod),
+            license={"name": mod.get("licenseName"), "url": mod.get("licenseURL") if (mod.get("licenseURL") or "").startswith("http") else None}
+        )
+        result["has_page"] = True
+    except Exception:
+        log.exception('failed to build page of ' + mod_id)
+        result["is_complete"] = False
+    return result
 
-def create_creature_table(md, mod, modparser):
-    log.info('create creature table for ' + mod["data"]["name"])
-    if "creatures" in mod["config"]:
-        header = ["Name", "Image", "Anim", "Level", "Attack", "Defense", "Damage", "Speed", "HitPoints", "Growth", "AiValue"]
-        mdModTable = header.copy()
-        for k, v in mod["config"]["creatures"].items():
-            if not k.lower().startswith("core:") and "name" in mod["config"]["creatures"][k]:
-                image = ""
-                imageAnim = ""
-                if "animation" in mod["config"]["creatures"][k]["graphics"]:
-                    animations = modparser.get_animations(mod, mod["config"]["creatures"][k]["graphics"]["animation"])
-                    if animations is not None and 0 in animations['sequences']:
-                        frames = animations['sequences'][0]['frames']
-                        if len(frames) > 0:
-                            imageAnim = Html.image(path=modparser.animation_convert_to_base64_html(frames), size='50')
-                if "iconLarge" in mod["config"]["creatures"][k]["graphics"]:
-                    image = Html.image(path=modparser.get_image_base64(mod, mod["config"]["creatures"][k]["graphics"]["iconLarge"]), size='50')
-                mdModTable.extend([
-                    mod["config"]["creatures"][k]["name"]["singular"],
-                    image,
-                    imageAnim,
-                    get_value_if_exists(mod["config"]["creatures"][k], "level"),
-                    get_value_if_exists(mod["config"]["creatures"][k], "attack"),
-                    get_value_if_exists(mod["config"]["creatures"][k], "defense"),
-                    str(mod["config"]["creatures"][k]["damage"]["min"]) + " - " + str(mod["config"]["creatures"][k]["damage"]["max"]) if "damage" in mod["config"]["creatures"][k] else "",
-                    get_value_if_exists(mod["config"]["creatures"][k], "speed"),
-                    get_value_if_exists(mod["config"]["creatures"][k], "hitPoints"),
-                    get_value_if_exists(mod["config"]["creatures"][k], "growth"),
-                    get_value_if_exists(mod["config"]["creatures"][k], "aiValue")
-                ])
-        if(len(mdModTable) > len(header)):
-            md.new_header(level=4, title="Creatures")
-            md.new_table(columns=len(header), rows=int(len(mdModTable)/len(header)), text=mdModTable, text_align='center')
+def get_screenshots(mod_id, mod, images, cache):
+    """Returns names of images. Those that could not be loaded before are tried again"""
+    urls = mod.get("screenshots") or []
+    screenshots = cache.load_screenshots(mod_id) or {}
+    missing = [x for x in urls if x not in screenshots]
+    if missing:
+        screenshots |= images.save_screenshots(missing)
+        cache.store_screenshots(mod_id, {x: screenshots[x] for x in urls if x in screenshots})
+    return [screenshots[x] for x in urls if x in screenshots]
 
-def create_spell_table(md, mod, modparser):
-    log.info('create spell table for ' + mod["data"]["name"])
-    if "spells" in mod["config"]:
-        header = ["Name", "Description", "Schools", "Image"]
-        mdModTable = header.copy()
-        for k, v in mod["config"]["spells"].items():
-            if not k.lower().startswith("core:") and "name" in mod["config"]["spells"][k]:
-                try: description = mod["config"]["spells"][k]["levels"]["none"]["description"]
-                except:
-                    try: description = mod["config"]["spells"][k]["levels"]["basic"]["description"]
-                    except: description = ""
-                if "graphics" in mod["config"]["spells"][k] and "iconBook" in mod["config"]["spells"][k]["graphics"]:
-                    image = Html.image(path=modparser.get_image_base64(mod, mod["config"]["spells"][k]["graphics"]["iconBook"]), size='50')
-                    mdModTable.extend([
-                        mod["config"]["spells"][k]["name"].replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        description.replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        ", ".join([k for k, v in mod["config"]["spells"][k]["school"].items() if v == True]),
-                        image
-                    ])
-        if(len(mdModTable) > len(header)):
-            md.new_header(level=4, title="Spells")
-            md.new_table(columns=len(header), rows=int(len(mdModTable)/len(header)), text=mdModTable, text_align='center')
+def add_anchors(submods):
+    """Adds unique ID of each object on the page, e.g. creature-fireNewt"""
+    used = set()
+    for submod in submods:
+        for content_type, objects in submod["content"].items():
+            for x in objects:
+                anchor = re.sub(r"[^\w-]+", "-", f'{content_type.removesuffix("s").replace("heroe", "hero")}-{x["id"]}')
+                while anchor in used:
+                    anchor += "-2"
+                used.add(anchor)
+                x["anchor"] = anchor
 
-def create_artifact_table(md, mod, modparser):
-    log.info('create artifact table for ' + mod["data"]["name"])
-    if "artifacts" in mod["config"]:
-        header = ["Name", "Description", "Slot", "Image"]
-        mdModTable = header.copy()
-        for k, v in mod["config"]["artifacts"].items():
-            if not k.lower().startswith("core:") and "text" in mod["config"]["artifacts"][k]:
-                if "graphics" in mod["config"]["artifacts"][k] and "image" in mod["config"]["artifacts"][k]["graphics"] and "slot" in mod["config"]["artifacts"][k]:
-                    try:
-                        image = Html.image(path=modparser.get_image_base64(mod, mod["config"]["artifacts"][k]["graphics"]["image"]), size='50')
-                    except:
-                        tmp_img = modparser.get_animations(mod, mod["config"]["artifacts"][k]["graphics"]["image"])['sequences'][0]['frames'][0]
-                        image = Html.image(path=modparser.image_convert_to_base64_html(tmp_img), size='50')
-                    mdModTable.extend([
-                        mod["config"]["artifacts"][k]["text"]["name"].replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        mod["config"]["artifacts"][k]["text"]["description"].replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        mod["config"]["artifacts"][k]["slot"].lower(),
-                        image
-                    ])
-        if(len(mdModTable) > len(header)):
-            md.new_header(level=4, title="Artifacts")
-            md.new_table(columns=len(header), rows=int(len(mdModTable)/len(header)), text=mdModTable, text_align='center')
+def find_cover(mod, screenshots, submods):
+    """Returns name of the picture that represents the mod, or None"""
+    towns = [x["screen"] for submod in submods for x in submod["content"].get("towns", []) if x["screen"]]
+    candidates = towns + screenshots if mod["modType"] == "Town" else screenshots + towns
+    return candidates[0] if candidates else None
 
-def create_hero_table(md, mod, modparser):
-    log.info('create hero table for ' + mod["data"]["name"])
-    if "heroes" in mod["config"]:
-        header = ["Name", "Biography", "Gender", "Image", "Specialty"]
-        mdModTable = header.copy()
-        for k, v in mod["config"]["heroes"].items():
-            if not k.lower().startswith("core:") and "texts" in mod["config"]["heroes"][k]:
-                if "images" in mod["config"]["heroes"][k] and "large" in mod["config"]["heroes"][k]["images"]:
-                    image = Html.image(path=modparser.get_image_base64(mod, mod["config"]["heroes"][k]["images"]["large"]), size='50')
-                    mdModTable.extend([
-                        mod["config"]["heroes"][k]["texts"]["name"].replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        mod["config"]["heroes"][k]["texts"]["biography"].replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;"),
-                        ("female" if mod["config"]["heroes"][k]["female"] else "male") if "female" in mod["config"]["heroes"][k] else "male",
-                        image,
-                        mod["config"]["heroes"][k]["texts"]["specialty"]["name"]
-                    ])
-        if(len(mdModTable) > len(header)):
-            md.new_header(level=4, title="Heroes")
-            md.new_table(columns=len(header), rows=int(len(mdModTable)/len(header)), text=mdModTable, text_align='center')
-
-def create_town_screen(md, mod, modparser):
-    log.info('create town screen for ' + mod["data"]["name"])
-    if "factions" in mod["config"]:
-        for k, v in mod["config"]["factions"].items():
-            if not k.lower().startswith("core:") and "town" in mod["config"]["factions"][k] and "structures" in mod["config"]["factions"][k]["town"] and "townBackground" in mod["config"]["factions"][k]["town"]:
-                md.new_header(level=4, title="Townscreen")
-                img = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0))
-                tmp_img = modparser.get_image(mod, mod["config"]["factions"][k]["town"]["townBackground"])
-                img.paste(tmp_img, (0, 0), tmp_img)
-                for k2, v2 in mod["config"]["factions"][k]["town"]["structures"].items():
-                    extract = modparser.get_animations(mod, v2["animation"])
-                    if extract != None:
-                        tmp_img = extract['sequences'][0]['frames'][0]
-                        img.paste(tmp_img, (v2["x"], v2["y"]), tmp_img)
-                img = img.crop(img.getbbox())
-                md.new_paragraph(Html.image(path=modparser.image_convert_to_base64_html(img), size='300'))
-
-def create_puzzle_map(md, mod, modparser):
-    log.info('create puzzle map for ' + mod["data"]["name"])
-    if "factions" in mod["config"]:
-        for k, v in mod["config"]["factions"].items():
-            if "puzzleMap" in mod["config"]["factions"][k]:
-                md.new_header(level=4, title="Puzzlemap")
-                img = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0))
-                prefix = mod["config"]["factions"][k]["puzzleMap"]["prefix"]
-                for i, item in enumerate(mod["config"]["factions"][k]["puzzleMap"]["pieces"]):
-                    tmp_img = modparser.get_image(mod, prefix + str(i).zfill(2))
-                    if tmp_img != None:
-                        img.paste(tmp_img, (item["x"], item["y"]), tmp_img)
-                img = img.crop(img.getbbox())
-                md.new_paragraph(Html.image(path=modparser.image_convert_to_base64_html(img), size='300'))
+def get_link(mod_id, mod_repo):
+    """Returns name of a mod or submod, and its page if it is known"""
+    root_id, _, submod_id = mod_id.lower().partition(".")
+    root = mod_repo.get(root_id)
+    name = root["name"] if root else root_id
+    return {"name": f"{name} ({submod_id})" if submod_id else name, "page": get_page(root) if root else None}

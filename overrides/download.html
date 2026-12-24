@@ -1,0 +1,172 @@
+<!-- Download page. Styles are in theme/home.css and theme/download.css, theme/download.js selects build for the platform of the visitor -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% set release = config.repo_url ~ "/releases/latest/download/" %}
+
+{# "build" is the ID that is used by download.js, "button" and "note" are texts for the main button #}
+{% set platforms = [
+  {
+    "id": "windows", "name": "Windows", "icon": "fontawesome/brands/windows", "guide": "players/Installation_Windows/",
+    "command": "winget install vcmi",
+    "files": [
+      {"build": "windows-x64", "name": "64-bit", "file": "VCMI-Windows-x64.exe", "button": "Download for Windows", "note": "Installer for 64-bit Windows"},
+      {"build": "windows-x86", "name": "32-bit", "file": "VCMI-Windows-x86.exe", "button": "Download for Windows", "note": "Installer for 32-bit Windows"},
+      {"build": "windows-arm64", "name": "ARM64", "file": "VCMI-Windows-arm64.exe", "button": "Download for Windows", "note": "Installer for Windows on ARM"}
+    ]
+  },
+  {
+    "id": "macos", "name": "macOS", "icon": "fontawesome/brands/apple", "guide": "players/Installation_macOS/",
+    "packages": [
+      {"name": "Homebrew", "icon": "fontawesome/solid/terminal", "url": "https://formulae.brew.sh/cask/vcmi"}
+    ],
+    "files": [
+      {"build": "macos-arm64", "name": "Apple silicon", "file": "VCMI-macOS-arm.dmg", "button": "Download for Apple silicon", "note": "For Macs with M1 or newer"},
+      {"build": "macos-x64", "name": "Intel", "file": "VCMI-macOS-intel.dmg", "button": "Download for Intel Macs", "note": "For Macs with Intel processor"}
+    ]
+  },
+  {
+    "id": "linux", "name": "Linux", "icon": "fontawesome/brands/linux", "guide": "players/Installation_Linux/",
+    "packages": [
+      {"build": "linux-flathub", "name": "Flathub", "icon": "fontawesome/solid/box", "url": "https://flathub.org/apps/eu.vcmi.VCMI", "button": "Get it on Flathub", "note": "For all distributions"},
+      {"name": "Ubuntu PPA", "icon": "fontawesome/brands/ubuntu", "url": "https://launchpad.net/~vcmi/+archive/ubuntu/ppa"}
+    ],
+    "files_name": "AppImage",
+    "files": [
+      {"build": "linux-x64", "name": "x64", "file": "VCMI-Linux-x64.AppImage"},
+      {"build": "linux-arm64", "name": "ARM64", "file": "VCMI-Linux-arm64.AppImage"}
+    ]
+  },
+  {
+    "id": "android", "name": "Android", "icon": "fontawesome/brands/android", "guide": "players/Installation_Android/",
+    "packages": [
+      {"build": "android-store", "name": "Google Play", "icon": "fontawesome/brands/google-play", "url": "https://play.google.com/store/apps/details?id=is.xyz.vcmi", "button": "Get it on Google Play", "note": "For Android phones and tablets"},
+      {"name": "F-Droid", "icon": "fontawesome/brands/android", "url": "https://f-droid.org/packages/is.xyz.vcmi/"},
+      {"name": "Obtainium", "icon": "fontawesome/solid/store", "url": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/vcmi/vcmi"}
+    ],
+    "files_name": "APK",
+    "files": [
+      {"name": "ARM64", "file": "VCMI-Android-arm64-v8a.apk"},
+      {"name": "ARM32", "file": "VCMI-Android-armeabi-v7a.apk"},
+      {"name": "x64", "file": "VCMI-Android-x86_64.apk"}
+    ]
+  },
+  {
+    "id": "ios", "name": "iOS and iPadOS", "icon": "fontawesome/solid/mobile-screen", "guide": "players/Installation_iOS/",
+    "packages": [
+      {"build": "ios-testflight", "name": "TestFlight", "icon": "fontawesome/brands/app-store-ios", "url": "https://testflight.apple.com/join/pJWHSbmu", "button": "Get it on TestFlight", "note": "For iPhone and iPad"}
+    ],
+    "files": [
+      {"name": "IPA", "file": "VCMI-iOS.ipa"}
+    ]
+  },
+  {
+    "id": "handheld", "name": "Handheld consoles", "icon": "fontawesome/solid/gamepad",
+    "packages": [
+      {"name": "PortMaster", "icon": "fontawesome/solid/gamepad", "url": "https://portmaster.games/detail.html?name=vcmi"}
+    ]
+  }
+] %}
+
+{% macro build_attributes(build) %}{% if build.build %} data-build="{{ build.build }}"{% endif %}{% if build.button %} data-button="{{ build.button }}" data-note="{{ build.note }}"{% endif %}{% endmacro %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home download" data-release="https://api.github.com/repos/{{ config.repo_url.split('github.com/')[1] }}/releases/latest">
+  <section class="home-hero download-hero">
+    <div class="home-hero__inner">
+      <div class="home-hero__text">
+        <h1>Download VCMI</h1>
+        <p>Free and open source, for computers, phones and tablets. You also need the <a href="#required-files">original data files</a> of Heroes III.</p>
+        <div class="download-main">
+          <div class="home-actions">
+            <a class="home-button home-button--primary" href="#other-platforms">{{ icon("fontawesome/solid/download") }}<span>Choose your platform</span></a>
+          </div>
+          <p class="download-note"></p>
+        </div>
+        <p class="download-release"></p>
+      </div>
+      <img class="download-shield" src="{{ 'img/main/shield.webp' | url }}" width="1000" height="1000" alt="" draggable="false">
+    </div>
+    {% if page.meta.stats %}
+    <div class="download-stats">
+      <p class="download-stats__title">Downloads so far</p>
+      <dl class="home-stats">
+        {% for source in page.meta.stats %}
+        <div><dd>{{ source.value | e }}</dd><dt><b>{{ source.name | e }}</b>{{ source.description | e }}</dt></div>
+        {% endfor %}
+      </dl>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="download-section" id="help">
+    <h2 id="other-platforms">All platforms</h2>
+    <div class="download-platforms">
+      {% for platform in platforms %}
+      <article class="download-platform" data-platform="{{ platform.id }}">
+        <h3>{{ icon(platform.icon) }}{{ platform.name }}<span class="download-platform__badge">Your system</span></h3>
+        {% if platform.packages %}
+        <ul class="download-packages">
+          {% for package in platform.packages %}
+          <li><a class="home-button" href="{{ package.url }}"{{ build_attributes(package) }}>{{ icon(package.icon) }}{{ package.name }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if platform.command %}
+        <div class="download-command"><code>{{ platform.command }}</code><button type="button" data-copy="{{ platform.command }}">Copy</button></div>
+        {% endif %}
+        {% if platform.files %}
+        <h4>{{ platform.files_name or "Direct download" }}</h4>
+        <ul class="download-files">
+          {% for file in platform.files %}
+          <li><a href="{{ release }}{{ file.file }}" data-file="{{ file.file }}"{{ build_attributes(file) }}>{{ icon("fontawesome/solid/download") }}{{ file.name }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if platform.guide %}
+        <a class="home-link download-guide" href="{{ platform.guide | url }}">Installation guide</a>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="download-data">
+    <div class="download-data__inner">
+      <div>
+        <h2 id="required-files">You need Heroes III</h2>
+        <p>VCMI is an engine and does not contain the game. The launcher asks for the files of Heroes III: Complete, which is the original game with both expansions. The HD Edition alone is not enough.</p>
+        <div class="home-actions">
+          <a class="home-button home-button--primary" href="https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition">{{ icon("simple/gogdotcom") }}Buy on GOG.com</a>
+          <a class="home-button" href="https://store.steampowered.com/app/4921760/">{{ icon("fontawesome/brands/steam") }}Steam</a>
+          <a class="home-button" href="https://store.ubisoft.com/heroes-of-might-and-magic-iii--complete/575ffd9ba3be1633568b4d8e.html">{{ icon("simple/ubisoft") }}Ubisoft Store</a>
+        </div>
+      </div>
+      <div>
+        <h3 id="optional-files">Optional extensions</h3>
+        <ul class="download-links">
+          <li><a href="https://www.gog.com/en/game/heroes_chronicles_all_chapters"><b>Heroes Chronicles</b><span>GOG.com</span></a></li>
+          <li><a href="https://store.steampowered.com/app/297000/Heroes_of_Might__Magic_III__HD_Edition"><b>Heroes of Might &amp; Magic III - HD Edition</b><span>Steam</span></a></li>
+        </ul>
+        <p>They extend the game. The files of Complete or Shadow of Death are still required.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="download-section">
+    <h2 id="other-downloads">Other downloads</h2>
+    <ul class="download-links">
+      <li><a href="{{ config.repo_url }}/releases/latest"><b>All files of the latest release</b><span>GitHub</span></a></li>
+      <li><a href="https://download.vcmi.eu/"><b>Daily builds, for testing</b><span>download.vcmi.eu</span></a></li>
+      <li><a href="{{ release }}VCMI-Sources.tar.gz" data-file="VCMI-Sources.tar.gz"><b>Source code</b><span>tar.gz</span></a></li>
+    </ul>
+  </section>
+</div>
+
+<script src="{{ 'theme/download.js' | url }}"></script>
+{% endblock %}
+{% block container %}{% endblock %}

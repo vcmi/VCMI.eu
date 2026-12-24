@@ -1,0 +1,26 @@
+<!-- Changelog. Content is created by src/build_changelog.py, styles are in theme/news.css -->
+
+{% extends "main.html" %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home news">
+  <section class="home-hero news-hero">
+    <div class="news-inner">
+      <h1>What has changed</h1>
+      <p>Changes in all versions of VCMI{% if page.meta.oldest_year %} since {{ page.meta.oldest_year }}{% endif %}, from new features to small fixes. The <a href="{{ 'blog/' | url }}">news</a> show the highlights of major versions.</p>
+      <div class="changelog-search">
+        <input type="search" id="changelog-search" placeholder="Search in all changes" aria-label="Search in all changes" autocomplete="off">
+        <p class="changelog-result" role="status"></p>
+      </div>
+    </div>
+  </section>
+  <div class="news-inner md-typeset">
+    {{ page.content }}
+  </div>
+</div>
+
+<script src="{{ 'theme/changelog.js' | url }}"></script>
+{% endblock %}
+{% block container %}{% endblock %}

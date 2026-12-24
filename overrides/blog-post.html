@@ -1,0 +1,36 @@
+<!-- News post. Picture of the header and screenshots are defined at the start of the Markdown file -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home page-header page-header--post{{ ' page-header--cover' if page.meta.cover }}">
+  {% if page.meta.cover %}
+  <img class="page-header__cover" src="{{ page.meta.cover | url }}" alt="" fetchpriority="high">
+  {% endif %}
+  <div class="page-header__inner">
+    <a class="page-header__back" href="{{ page.parent.url | url }}">{{ icon("material/arrow-left") }}All news</a>
+    <h1>{{ page.title }}</h1>
+    <p><time datetime="{{ page.config.date.created }}">{{ page.config.date.created | date }}</time>{% if page.config.readtime %} · {{ page.config.readtime }} min read{% endif %}</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{{ super() }}
+{% if page.meta.screenshots %}
+<h2>Screenshots</h2>
+<div class="screenshots">
+  {% for path in page.meta.screenshots %}
+  <div><a class="glightbox" data-type="image" href="{{ path | url }}"><img src="{{ path | url }}" alt="Screenshot {{ loop.index }}" loading="lazy"></a></div>
+  {% endfor %}
+</div>
+{% endif %}
+<nav class="news-neighbors" aria-label="Other news">
+  {% if page.previous_page %}<a href="{{ page.previous_page.url | url }}"><span>Older</span>{{ page.previous_page.title }}</a>{% endif %}
+  {% if page.next_page %}<a class="news-neighbors__newer" href="{{ page.next_page.url | url }}"><span>Newer</span>{{ page.next_page.title }}</a>{% endif %}
+</nav>
+{% endblock %}

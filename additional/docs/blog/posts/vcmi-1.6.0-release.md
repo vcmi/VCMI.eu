@@ -3,6 +3,18 @@ categories:
   - Releases
   - Stable
 date: 2024-12-20
+cover: img/screenshots/1.6.0/Object Highlight HD.jpg
+screenshots:
+  - img/screenshots/1.6.0/Object Highlight HD.jpg
+  - img/screenshots/1.6.0/Preserve siege.jpg
+  - img/screenshots/1.6.0/New bonus descriptions.png
+  - img/screenshots/1.6.0/Spell Research.png
+  - img/screenshots/1.6.0/Search object vanilla.jpg
+  - img/screenshots/1.6.0/Handicap full.jpg
+  - img/screenshots/1.6.0/09_statistics_1.png
+  - img/screenshots/1.6.0/10_statistics_2.png
+  - img/screenshots/1.6.0/Timed Event in Editor.png
+  - img/screenshots/1.6.0/New Android Launcher.png
 ---
 
 # VCMI 1.6.0 released

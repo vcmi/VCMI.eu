@@ -1,0 +1,32 @@
+<!-- List of news, also for categories and years. Styles are in theme/news.css -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+{% from "partials/news-card.html" import card with context %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home news">
+  <section class="home-hero news-hero">
+    <div class="news-inner">
+      <h1{% if page.toc.items %} id="{{ page.toc.items[0].id }}"{% endif %}>{{ page.title }}</h1>
+      <p>Announcements of new versions and other news of the project. All details are in the <a href="{{ 'ChangeLog/' | url }}">changelog</a>.</p>
+      <div class="home-actions">
+        <a class="home-button" href="{{ 'feed_rss_created.xml' | url }}" data-md-state="external">{{ icon("material/rss") }}RSS feed</a>
+        <a class="home-button" href="https://discord.gg/chBT42V">{{ icon("fontawesome/brands/discord") }}Discord</a>
+      </div>
+    </div>
+  </section>
+  <section class="news-inner news-list">
+    {% for post in posts %}
+    {{ card(post, is_featured=loop.first) }}
+    {% endfor %}
+    {% if pagination %}
+    {% include "partials/pagination.html" %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block container %}{% endblock %}

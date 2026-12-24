@@ -1,0 +1,103 @@
+<!-- Lobby page. Styles are in theme/home.css and theme/lobby.css, content is created by theme/lobby.js -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home lobby"
+  data-stats="{{ config.extra.api_url }}{{ config.extra.api_endpoint_stats }}"
+  data-rooms="{{ config.extra.api_url }}{{ config.extra.api_endpoint_rooms }}?hours=24&amp;limit=250"
+  data-mods="{{ 'assets/mods.json' | url }}"
+  data-mod-pages="{{ 'Mod Repository/' | url }}">
+
+  <section class="home-hero lobby-hero">
+    <div class="home-hero__inner">
+      <div class="home-hero__text">
+        <h1>Find your next opponent</h1>
+        <p>The global lobby connects VCMI players on all platforms. Join an open room, or host your own and wait for a challenger.</p>
+        <div class="home-actions">
+          <a class="home-button home-button--primary" href="{{ 'download/' | url }}">{{ icon("fontawesome/solid/download") }}Download</a>
+          <a class="home-button" href="https://discord.gg/chBT42V">{{ icon("fontawesome/brands/discord") }}Arrange a game on Discord</a>
+        </div>
+      </div>
+      <div class="lobby-join">
+        <h2 id="how-to-join">How to join</h2>
+        <ol>
+          <li>Open <b>New Game</b>, <b>Multiplayer</b>, then <b>Online Service</b>.</li>
+          <li>Pick a room from the list, or create one.</li>
+          <li>Already playing? <kbd>Ctrl</kbd> + <kbd>Tab</kbd> opens the lobby at any time. On phones and tablets, tap with three fingers.</li>
+        </ol>
+      </div>
+    </div>
+    <dl class="home-stats home-stats--loading">
+      <div><dd data-stat="onlinePlayersCount.current">0</dd><dt>players online</dt></div>
+      <div><dd data-stat="gameCount.current">0</dd><dt>games running</dt></div>
+      <div><dd data-stat="lobbyCount.current">0</dd><dt>rooms waiting for players</dt></div>
+      <div><dd data-stat="onlinePlayersCount.lastDay">0</dd><dt>players in the last 24 hours</dt></div>
+    </dl>
+  </section>
+
+  <p class="lobby-status lobby-status--loading" role="status">Loading data of the lobby…</p>
+  <p class="lobby-status lobby-status--no-script">This page needs JavaScript to show the current state of the lobby.</p>
+
+  <div class="lobby-content" hidden>
+    <section class="lobby-section">
+      <h2>Rooms right now</h2>
+      <p class="lobby-empty" id="lobby-no-open-rooms">Nobody is waiting at the moment. Create a room, and others will see it here and in the game.</p>
+      <ul class="lobby-rooms" id="lobby-rooms"></ul>
+    </section>
+
+    <section class="lobby-section" id="lobby-charts">
+      <h2>What is being played</h2>
+      <p id="lobby-period"></p>
+      <div class="lobby-charts">
+        <figure class="lobby-chart lobby-chart--wide">
+          <figcaption>Games per hour <span>(when the room was opened, in your local time)</span></figcaption>
+          <div id="lobby-hours" class="lobby-hours"></div>
+        </figure>
+        <figure class="lobby-chart">
+          <figcaption>Games per day</figcaption>
+          <ol id="lobby-days" class="lobby-bars"></ol>
+        </figure>
+        <figure class="lobby-chart">
+          <figcaption>Most used mods, share of games</figcaption>
+          <ol id="lobby-mods" class="lobby-bars"></ol>
+        </figure>
+        <figure class="lobby-chart">
+          <figcaption>Seats per game</figcaption>
+          <ol id="lobby-seats" class="lobby-bars"></ol>
+        </figure>
+        <figure class="lobby-chart">
+          <figcaption>Version of VCMI</figcaption>
+          <ol id="lobby-versions" class="lobby-bars"></ol>
+        </figure>
+      </div>
+      <details class="lobby-details">
+        <summary>Show games per hour as table</summary>
+        <div class="lobby-scroll"><table id="lobby-hours-table"><thead><tr><th>Hour</th><th>Games</th><th>Cancelled before the start</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="lobby-section">
+      <h2>The community in numbers</h2>
+      <div class="lobby-scroll">
+        <table id="lobby-numbers">
+          <thead><tr><th></th><th>24 hours</th><th>7 days</th><th>30 days</th><th>1 year</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr data-stat="onlinePlayersCount"><th>Active players</th></tr>
+            <tr data-stat="registeredPlayersCount"><th>New players</th></tr>
+            <tr data-stat="gameCount"><th>Games played</th></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="lobby-tooltip" hidden></div>
+</div>
+
+<script src="{{ 'theme/lobby.js' | url }}"></script>
+{% endblock %}
+{% block container %}{% endblock %}

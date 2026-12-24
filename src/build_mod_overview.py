@@ -1,43 +1,44 @@
-import os
-import urllib.request
-from mdutils.mdutils import MdUtils
-from mdutils.tools import Html
-from mdutils.tools.Link import Inline
-import re
-import textwrap
+from build_mod_browser import build_mod_browser
+from mod_description import get_language_name, get_languages, get_page, get_summary, get_translations
+from templating import write_page
 
-from helper import load_vcmi_json
+TYPE_ICONS = {
+    "AI": "material/brain", "Artifacts": "material/ring", "Campaigns": "material/flag-variant", "Creatures": "material/paw", "Expansion": "material/star-four-points",
+    "Graphical": "material/palette", "Heroes": "material/account-star", "Interface": "material/monitor-dashboard", "Maps": "material/map", "Mechanics": "material/cog",
+    "Music": "material/music", "Objects": "material/pine-tree", "Skills": "material/school", "Spells": "material/auto-fix", "Templates": "material/vector-polygon",
+    "Town": "material/castle", "Translation": "material/translate"
+}
 
-def build_mod_overview(mod_repo, cb):
-    os.makedirs("docs/Mod Repository", exist_ok=True)
-    mdModOverview = MdUtils(file_name='docs/Mod Repository/Overview', title='Overview')
-    mdModOverviewTable = ["Mod", "Type", "Description", "Version", "Translations"]
-    for key, value in mod_repo.items():
-        mod = load_vcmi_json(urllib.request.urlopen(value["mod"].replace(" ", "%20")).read().decode())
+def build_mod_overview(mods, pages, images):
+    """pages -- results of build_mod_page by mod ID"""
+    cards = []
+    for mod_id, mod in mods.items():
+        page = pages[mod_id]
+        cards.append({
+            "name": mod["name"],
+            "page": get_page(mod),
+            "type": mod["modType"],
+            "icon": TYPE_ICONS.get(mod["modType"], "material/puzzle"),
+            "thumbnail": page["thumbnail"],
+            "summary": get_summary(mod),
+            "counts": [f"{count} {name if count != 1 else name.removesuffix('s').replace('heroe', 'hero')}" for name, count in page["counts"].items() if count],
+            "languages": len(get_translations(mod)),
+            "language_ids": get_languages(mod),
+            "stars": mod.get("githubStars") or 0,
+            "size": mod.get("downloadSize") or 0
+        })
+    cards.sort(key=lambda x: (-x["stars"], x["name"].lower()))
 
-        translations = [k for k, v in mod.items() if isinstance(v, dict) and "translations" in v]
+    types = {}
+    for card in cards:
+        types[card["type"]] = types.get(card["type"], 0) + 1
+    types = dict(sorted(types.items(), key=lambda x: (-x[1], x[0])))
 
-        if "description" in mod:
-            description = mod["description"].replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n").replace("<p", "\n<p")
-        else:
-            description = "(no description provided)"
-        description = re.sub(r"<[^>]*>", "", description)
-        w = textwrap.TextWrapper(width=300,break_long_words=False,replace_whitespace=False)
-        description_short = w.wrap(description)
-        if len(description) != len(description_short[0]):
-            description = description_short[0] + " [...]"
-        else:
-            description = description_short[0]
-        description = description.replace("\r\n", "<br/>").replace("\n", "<br/>").replace("|", "&#124;")
+    languages = {x: get_language_name(x) for x in sorted({x for card in cards for x in card["language_ids"]}, key=get_language_name)}
 
-        mdModOverviewTable.extend([
-            Inline.new_link('../' + mod["modType"] + '/' + mod["name"].replace("|", "&#124;"), text=mod["name"].replace("|", "&#124;")),
-            mod["modType"],
-            description,
-            mod["version"],
-            ", ".join(translations)
-        ])
-
-        cb(value, mod)
-    mdModOverview.new_table(columns=5, rows=int(len(mdModOverviewTable)/5), text=mdModOverviewTable, text_align='center')
-    mdModOverview.create_md_file()
+    description = "Mods for VCMI: towns, creatures, heroes, maps, graphics and translations"
+    write_page("docs/Mod Repository/Overview.md", "overview.md.jinja", "Mods", description, {
+        "template": "mods.html",
+        "hide": ["navigation", "toc"],
+        "count": len(cards)
+    }, cards=cards, types=types, languages=languages, counts=build_mod_browser(mods, pages, images), image=lambda x: "../../" + images.publish(x))

@@ -3,6 +3,7 @@ categories:
   - Releases
   - Stable
 date: 2016-11-01
+cover: img/2016/11/placeholder.jpg
 ---
 
 # VCMI 0.99 released

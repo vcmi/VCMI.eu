@@ -1,0 +1,31 @@
+<!-- Page of a mod. Content is created by src/build_mod_page.py, styles are in theme/mods.css -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% block tabs %}
+{{ super() }}
+{% set mod = page.meta.mod %}
+
+<div class="home page-header{{ ' page-header--cover' if mod.cover }}">
+  {% if mod.cover %}
+  <img class="page-header__cover" src="{{ mod.cover | url }}" alt="" fetchpriority="high">
+  {% endif %}
+  <div class="page-header__inner">
+    <a class="page-header__back" href="{{ 'Mod Repository/Overview/' | url }}">{{ icon("material/arrow-left") }}All mods</a>
+    <h1>{{ page.title }}</h1>
+    {% if mod.authors %}<p>by {{ mod.authors | e }}</p>{% endif %}
+    <dl class="page-header__facts">
+      <div><dt>Type</dt><dd>{{ mod.type | e }}</dd></div>
+      <div><dt>Version</dt><dd>{{ mod.version | e }}</dd></div>
+      {% if mod.size %}<div><dt>Size</dt><dd>{{ "%.1f" % mod.size if mod.size < 10 else "%d" % mod.size }} MB</dd></div>{% endif %}
+      {% if mod.stars %}<div><dt>GitHub stars</dt><dd>{{ mod.stars }}</dd></div>{% endif %}
+    </dl>
+    <div class="home-actions">
+      <a class="home-button" href="{{ mod.repository | e }}">{{ icon("fontawesome/brands/github") }}GitHub</a>
+      {% if mod.contact %}<a class="home-button" href="{{ mod.contact | e }}">{{ icon("material/forum") }}Discussion</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

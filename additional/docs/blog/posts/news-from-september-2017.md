@@ -3,6 +3,7 @@ categories:
   - News
   - Infrastructure
 date: 2017-09-03
+cover: img/2017/09/vcmionmac.jpg
 ---
 
 # News from September 2017

@@ -3,6 +3,14 @@ categories:
   - Releases
   - Stable
 date: 2022-12-23
+cover: img/2022/12/vcmirelease1_1.jpg
+screenshots:
+  - img/screenshots/1.1.0/Forge and Highlands small.png
+  - img/screenshots/1.1.0/Forge terrain and HoTA objects small.png
+  - img/screenshots/1.1.0/Wasteland and water small.png
+  - img/screenshots/1.1.0/pewpew.png
+  - img/screenshots/1.1.0/Edytor 04 smaller small.png
+  - img/screenshots/1.1.0/Mods demo with descriptions.png
 ---
 
 # VCMI 1.1.0 released

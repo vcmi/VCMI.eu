@@ -1,12 +1,11 @@
 mkdocs==1.6.1
 mkdocs-include-dir-to-nav==1.2.0
-mkdocs-material==9.7.0
-mkdocs-glightbox==0.3.7 # newer versions causes problem (lightbox works only for cached images)
-mkdocs-rss-plugin==1.17.7
-mkdocs-macros-plugin==1.5.0
-mdutils==1.8.1
-json_repair==0.54.2
-json5==0.12.1
-pillow==12.0.0
-numpy==2.3.5
-homm3data==0.1.10
+mkdocs-material==9.8.3
+mkdocs-glightbox==0.3.7 # newer versions (tested up to 0.5.3) open the lightbox without image after navigation.instant loaded the page
+mkdocs-rss-plugin==1.20.0
+json5==0.17.3
+markdown-it-py==4.4.0
+nh3==0.3.8
+pillow==13.0.0
+numpy==2.5.5
+homm3data==0.1.13

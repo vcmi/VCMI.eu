@@ -1,27 +1,19 @@
 {% extends "base.html" %}
 
+{% block site_meta %}
+  {#- only the feed of new posts: the feed of updated posts has the same content, so feed readers would show posts twice -#}
+  {% set updated_feed %}<link rel="alternate" type="application/rss+xml" title="{{ lang.t('rss.updated') }}" href="{{ 'feed_rss_updated.xml' | url }}">{% endset %}
+  {{ super() | replace(updated_feed, "") }}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
+  {#- functions for page scripts. Instant navigation runs scripts of a page in the order in which they are loaded -#}
+  <script src="{{ 'theme/common.js' | url }}"></script>
   <link rel="icon" type="image/png" sizes="16x16" href="{{ 'img/icons/favicon-16x16.png' | url }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ 'img/icons/apple-touch-icon.png' | url }}">
   <link rel="manifest" href="{{ 'manifest.json' | url }}">
   <meta name="msapplication-config" content="{{ 'browserconfig.xml' | url }}">
-  <meta name="theme-color" content="#8b0000">
-  <style>
-    .md-header__button.md-logo img {
-      width: auto;
-      height: 2.4rem;
-    }
-
-    @media screen and (min-width: 60em) {
-      #__search:checked ~ .md-header .md-search {
-        flex: 0 1 28rem;
-      }
-
-      #__search:checked ~ .md-header .md-search__inner {
-        width: 28rem;
-      }
-    }
-
-  </style>
+  <meta name="theme-color" content="#4d0b0b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
 {% endblock %}

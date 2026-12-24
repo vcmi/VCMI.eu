@@ -3,6 +3,15 @@ categories:
   - Releases
   - Stable
 date: 2023-04-14
+cover: img/2023/04/vcmi-1-2-header.png
+screenshots:
+  - img/screenshots/1.2.0/Cove Shroom Portal small.jpg
+  - img/screenshots/1.2.0/Ice Shroom Shrine small.jpg
+  - img/screenshots/1.2.0/Underground Sphinx and new WoG portal small.jpg
+  - img/screenshots/1.2.0/Stack queue highlight.jpg
+  - img/screenshots/1.2.0/RMG G map small.jpg
+  - img/screenshots/1.2.0/Status window.png
+  - img/screenshots/1.2.0/Launcher - language selection.jpg
 ---
 
 # VCMI 1.2.0 released

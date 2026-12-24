@@ -1,0 +1,21 @@
+{# post -- post of the blog. Its text starts after the last heading of the excerpt #}
+{% macro card(post, is_featured=false) %}
+{% set version = post.post.title | replace("VCMI ", "") | replace(" released", "") %}
+<article class="news-card{{ ' news-card--featured' if is_featured }}">
+  <a href="{{ post.url | url }}">
+    <span class="news-card__image">
+      {% if post.meta.cover %}
+      <img src="{{ post.meta.cover | url }}" alt=""{{ ' loading="lazy"' if not is_featured }}>
+      {% else %}
+      <span class="news-card__version">{{ version }}</span>
+      {% endif %}
+    </span>
+    <span class="news-card__text">
+      <time datetime="{{ post.config.date.created }}">{{ post.config.date.created | date }}</time>
+      <strong>{{ post.post.title }}</strong>
+      <span>{{ (post.content.split("</h1>") | last).split("</h2>") | last | striptags | truncate(340 if is_featured else 170) | e }}</span>
+      {% if is_featured %}<span class="home-link">Continue reading</span>{% endif %}
+    </span>
+  </a>
+</article>
+{% endmacro %}

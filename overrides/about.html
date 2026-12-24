@@ -1,0 +1,24 @@
+<!-- Information about the project and FAQ. Texts are in about.md, styles are in theme/about.css -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home page-header about-header">
+  <div class="page-header__inner">
+    <div class="about-header__text">
+      <h1>About VCMI</h1>
+      <p>{{ page.meta.about.intro }}</p>
+      <div class="home-actions">
+        <a class="home-button" href="https://discord.gg/chBT42V">{{ icon("fontawesome/brands/discord") }}Discord</a>
+        <a class="home-button" href="https://forum.vcmi.eu/">{{ icon("material/forum") }}Forum</a>
+        <a class="home-button" href="{{ config.repo_url }}">{{ icon("fontawesome/brands/github") }}GitHub</a>
+      </div>
+    </div>
+    <img src="{{ 'img/main/shield.webp' | url }}" width="1000" height="1000" alt="">
+  </div>
+</div>
+{% endblock %}

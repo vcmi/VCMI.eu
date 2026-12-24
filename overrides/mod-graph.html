@@ -1,0 +1,25 @@
+<!-- Dependencies between mods. Content is created by src/build_mod_graph.py, styles are in theme/mods.css -->
+
+{% extends "main.html" %}
+
+{% from "partials/home-icon.html" import icon %}
+
+{% block tabs %}
+{{ super() }}
+
+<div class="home mods">
+  <section class="home-hero mods-hero">
+    <div class="mods-inner">
+      <a class="page-header__back" href="{{ 'Mod Repository/Overview/' | url }}">{{ icon("material/arrow-left") }}All mods</a>
+      <h1>How mods depend on each other</h1>
+      <p>{{ page.meta.count }} mods name other mods: <b>requires</b> means the mod can only run with the other mod. With an <b>optional</b> mod, the other mod is loaded first if it is enabled, so that this mod can overwrite its content. <b>Conflicts</b> means both mods can not be enabled at the same time. Some relations only concern a part of a mod, its submod.</p>
+    </div>
+  </section>
+  <section class="mods-inner mods-content">
+    {{ page.content }}
+  </section>
+</div>
+
+<script src="{{ 'theme/mod-graph.js' | url }}"></script>
+{% endblock %}
+{% block container %}{% endblock %}
