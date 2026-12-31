@@ -1,0 +1,670 @@
+/* Home page, also used by the lobby page. All rules are limited to .home, since instant navigation may keep this file loaded on other pages.
+   Colors are defined in extra.css */
+
+.home {
+    --gutter: max(16px, 5vw);
+    --width: 59.4rem; /* same as header */
+
+    color: var(--parchment);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.home *,
+.home *::before {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.home h1,
+.home h2 {
+    margin: 0;
+    font-family: var(--title-font);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.home h1 {
+    font-size: clamp(38px, 5.2vw, 72px);
+}
+
+.home h2 {
+    font-size: clamp(29px, 3.3vw, 46px);
+}
+
+.home p {
+    max-width: 34em;
+    margin: 18px 0 0;
+    color: var(--muted);
+    text-wrap: pretty;
+}
+
+.home a:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.home-icon svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+}
+
+/* Empty, except for pages of mods and news. It must not be hidden, since the theme uses its position
+   to decide whether the page is scrolled and the header needs a shadow */
+.home:not(.page-header) ~ .md-main {
+    flex-grow: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Buttons */
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.home-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgb(22 12 8 / .55);
+    color: var(--parchment);
+    font-weight: 500;
+    transition: background-color .2s, border-color .2s, color .2s, transform .2s;
+}
+
+.home-button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.home-button--primary {
+    border-color: transparent;
+    background: linear-gradient(170deg, #fbe6a4, #e0a64c);
+    color: #2a1506;
+    font-weight: 700;
+}
+
+.home-button--primary:hover {
+    background: linear-gradient(170deg, #fff2c4, #efb95e);
+    color: #2a1506;
+}
+
+.home-link {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 6px 0;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    color: var(--gold);
+    font-weight: 500;
+    transition: background-size .3s;
+}
+
+.home-link:hover {
+    background-size: 35% 1px;
+}
+
+/* Hero */
+
+.home-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    min-height: min(calc(100svh - 120px), 940px);
+    overflow: hidden;
+}
+
+.home-hero::before {
+    content: "";
+    position: absolute;
+    inset: -4%;
+    z-index: -2;
+    background:
+        linear-gradient(90deg, rgb(12 11 11 / .8) 10%, rgb(12 11 11 / .5) 42%, rgb(12 11 11 / .02) 70%, rgb(12 11 11 / .25)),
+        url("../img/main/hero_background.webp") center / cover;
+    mask-image: linear-gradient(#000 62%, transparent 96%);
+}
+
+.home-hero__inner {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 4vw;
+    align-items: center;
+    width: 100%;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 28px var(--gutter);
+}
+
+.home-hero__text p {
+    color: var(--parchment);
+    font-size: 19px;
+}
+
+.home-hero__text p a {
+    color: var(--gold);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.home-hero__shield {
+    user-select: none;
+}
+
+.home-hero__shield img {
+    display: block;
+    width: min(100%, 580px, 62svh);
+    height: auto;
+    margin: 0 auto;
+}
+
+@media (scripting: none) {
+    .home .home-stats,
+    .home-lobby {
+        display: none;
+    }
+}
+
+/* values of the lobby on the home page, with a title */
+.home-lobby {
+    width: 100%;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 12px var(--gutter) 32px;
+}
+
+.home-lobby[hidden] {
+    display: none;
+}
+
+.home-lobby--loading {
+    visibility: hidden;
+}
+
+.home-lobby:not(.home-lobby--loading) {
+    animation: home-appear .8s both;
+}
+
+.home .home-lobby__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    color: var(--parchment);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* shows that the values are current */
+.home-lobby__title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7ccf72;
+    box-shadow: 0 0 0 3px rgb(124 207 114 / .2);
+}
+
+.home-lobby .home-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+}
+
+.home-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 12px var(--gutter) 32px;
+}
+
+.home-stats[hidden] {
+    display: none;
+}
+
+/* space is reserved until values are loaded */
+.home-stats--loading {
+    visibility: hidden;
+}
+
+.home-stats:not(.home-stats--loading) {
+    animation: home-appear .8s both;
+}
+
+.home-stats div {
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.home-stats dd {
+    margin: 0;
+    color: var(--gold);
+    font-family: var(--title-font);
+    font-size: clamp(28px, 3vw, 42px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.home-stats dt {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+@keyframes home-appear {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+/* Screenshots */
+
+.home-shot {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #000;
+    box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / .55);
+}
+
+.home-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+
+.home-shot:hover img {
+    transform: scale(1.035);
+}
+
+/* Features: text next to its screenshot, on alternating sides */
+
+.home-features {
+    display: grid;
+    gap: clamp(72px, 9vw, 130px);
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 90px var(--gutter) 120px;
+}
+
+.home-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 28px 5vw;
+    align-items: center;
+}
+
+.home-feature:nth-child(even) {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+}
+
+.home-feature:nth-child(even) .home-shot {
+    order: -1;
+}
+
+.home-feature .home-shot img {
+    height: auto;
+}
+
+.home-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter) 100px;
+}
+
+.home-shot--wide {
+    grid-row: span 2;
+}
+
+.home-gallery .home-shot:not(.home-shot--wide) {
+    aspect-ratio: 4 / 3;
+}
+
+/* Platforms */
+
+.home-platforms {
+    padding: 80px var(--gutter);
+    background: var(--leather) url("background_red.jpg") center;
+    text-align: center;
+}
+
+.home-platforms ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 20px;
+    margin: 44px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-platforms a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 150px;
+    padding: 18px 0;
+    color: var(--parchment);
+    font-weight: 500;
+    transition: color .2s;
+}
+
+.home-platforms .home-icon {
+    font-size: 46px;
+    transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.home-platforms a:hover {
+    color: var(--gold);
+}
+
+.home-platforms a:hover .home-icon {
+    transform: translateY(-6px) scale(1.08);
+}
+
+/* Community */
+
+.home-community {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px 6vw;
+    align-items: center;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 100px var(--gutter);
+}
+
+.home-community .home-actions {
+    margin-top: 0;
+}
+
+/* Header of mods and news */
+
+.page-header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(120deg, #3a1a10, var(--ground) 65%);
+}
+
+.page-header__cover {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: -1;
+    width: 72%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.page-header--cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--ground) 20%, rgb(22 12 8 / .55) 55%, rgb(22 12 8 / .05)), linear-gradient(transparent 70%, rgb(22 12 8 / .6));
+}
+
+.page-header__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: calc(var(--width) + 2 * var(--gutter));
+    min-height: 340px;
+    margin: 0 auto;
+    padding: 34px var(--gutter) 40px;
+}
+
+.page-header__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.page-header__back:hover {
+    color: var(--gold);
+}
+
+.page-header h1 {
+    max-width: 13em;
+    font-size: clamp(32px, 4.4vw, 56px);
+    overflow-wrap: anywhere;
+}
+
+.page-header p {
+    max-width: 30em;
+    margin-top: 12px;
+    color: var(--parchment);
+}
+
+.page-header__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    margin: 24px 0 0;
+}
+
+.page-header__facts dt {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.page-header__facts dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+.page-header .home-actions {
+    margin-top: 26px;
+}
+
+/* Title is already part of the header */
+
+.page-header ~ .md-main .md-path,
+.page-header ~ .md-main .md-typeset > h1:first-of-type,
+.page-header ~ .md-main .md-content__button {
+    display: none;
+}
+
+.page-header ~ .md-main .md-typeset > p:first-of-type {
+    margin-top: 0;
+}
+
+/* Screenshots of mods and news */
+
+.md-typeset .screenshots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+}
+
+.md-typeset :is(.screenshots, .mod-town) a {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+.md-typeset .screenshots img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+.md-typeset .screenshots a:hover img {
+    transform: scale(1.05);
+}
+
+/* Blocks below the first screen move in when they are reached. The class is only set by the script */
+
+.home-reveal {
+    opacity: 0;
+    transform: translateY(36px);
+}
+
+.home-reveal--visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity .7s, transform .9s cubic-bezier(.2, .7, .2, 1);
+}
+
+@media (max-width: 860px) {
+    .page-header__cover {
+        inset: 0 0 auto;
+        width: 100%;
+        height: 230px;
+        mask-image: linear-gradient(#000 45%, transparent);
+    }
+
+    .page-header--cover::after {
+        display: none;
+    }
+
+    .page-header--cover .page-header__inner {
+        padding-top: 190px;
+    }
+
+    .page-header__inner {
+        min-height: 0;
+        padding-top: 24px;
+    }
+
+    .page-header--cover .page-header__back {
+        position: absolute;
+        top: 14px;
+        padding: 5px 12px;
+        border-radius: 16px;
+        background: rgb(22 12 8 / .75);
+        color: var(--parchment);
+    }
+
+    /* screenshots are in a row that can be moved sideways */
+    .md-typeset .screenshots {
+        grid-auto-columns: 82%;
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        margin-inline: -.8rem;
+        padding: 2px .8rem;
+        overflow-x: auto;
+        scroll-padding: .8rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .screenshots > div {
+        scroll-snap-align: start;
+    }
+
+    .home-hero {
+        min-height: 0;
+    }
+
+    .home-hero::before {
+        background:
+            linear-gradient(rgb(12 11 11 / .2), rgb(12 11 11 / .8) 55%),
+            url("../img/main/hero_background.webp") center / cover;
+    }
+
+    .home-hero__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding-block: 28px 32px;
+    }
+
+    .home-hero__shield {
+        order: -1;
+    }
+
+    .home-hero__shield img {
+        width: min(78vw, 340px);
+    }
+
+    .home-hero__text p {
+        font-size: 17px;
+    }
+
+    .home-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-features {
+        gap: 60px;
+        padding-block: 56px 60px;
+    }
+
+    .home-feature:nth-child(n) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-feature:nth-child(n) .home-shot {
+        order: 0;
+    }
+
+    .home-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        padding-bottom: 64px;
+    }
+
+    .home-shot--wide {
+        grid-row: auto;
+        grid-column: span 2;
+        aspect-ratio: 16 / 9;
+    }
+
+    .home-platforms {
+        padding-block: 56px;
+    }
+
+    .home-platforms a {
+        width: 104px;
+    }
+
+    .home-community {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .md-typeset .screenshots img,
+    .home *,
+    .home *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
